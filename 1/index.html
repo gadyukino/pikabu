@@ -5069,9 +5069,9 @@ function openAch(){achCheck();const n=achN(),t=achTier(n),a=achS();
 .achToast.on{transform:translate(-50%,0)}.achToast .aic{font-size:28px}.achToast>div{flex:1 1 auto}.achToast small{display:block;color:var(--gold-dim);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
 .achToast b{display:block;color:var(--gold);font-size:17px}.achToast i{display:block;font-style:normal;font-size:13px;color:#f0e4c9}
 @media (max-height:520px){.aintro{display:none}.ahead{margin:0 0 6px}.atiers{grid-template-columns:repeat(4,1fr)}.atier{padding:4px 6px}.atier small{display:none}.alist{max-height:none}}`;document.head.appendChild(s)}
-/* раньше вожак почти всегда доходил до села (бот: 20–70 % здоровья у околицы), теперь это поражение — здоровье вожака ×0,6 в гл. I–IV и ×0,5 в V–X (29.11; сначала было ×0,3 — пользователь: слишком слабый).
+/* раньше вожак почти всегда доходил до села (бот: 20–70 % здоровья у околицы), теперь это поражение — здоровье вожака ×0,65 в гл. I–III, ×0,6 в IV, ×0,5 в V–X (29.11; сначала было ×0,3 — пользователь: слишком слабый).
    Бот — см. CLAUDE.md, раздел «Вожак» (tools/bal/sim1.py, SIM_BOSS=hp:N для проб). */
-const P1BOSSK=C=>C<=4?.6:.5;  // доля прежнего здоровья вожака
+const P1BOSSK=C=>C<=3?.65:C===4?.6:.5;  // доля прежнего здоровья вожака
 {const _sb=spawn;spawn=function(role){const r=_sb.apply(this,arguments);try{if(role==='boss'&&G){const e=G.enemies[G.enemies.length-1];if(e&&e.role==='boss'){const k=P1BOSSK(G.C);e.hp*=k;e.max*=k}}
   if(role==='boss'&&G&&!G.bossWarn){G.bossWarn=1;
   const m='⚠ Вожак идёт! Если он дойдёт до села — Гадюкино падёт.';if(typeof toast2==='function')toast2(m);else G.fx.push({type:'text',x:9,y:1.6,txt:m,life:3,max:3,col:'#f06040'})}}catch(x){}return r}}
