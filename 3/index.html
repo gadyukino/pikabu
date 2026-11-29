@@ -5481,7 +5481,7 @@ function artTower(c,type,cx,cy,r,lvl,ang,tw){const k0=G&&(TART3[G.C]||{})[type];
   else if(type==='smola'&&k0==='boec-mina'){const H=r*2.2,off=tw&&(tw.off>now||tw.stun>now);c.save();if(off)c.globalAlpha=.6;sp2(c,AK(k),0,cx,gy+r*.3,H,false,.92);c.restore();
     const kp=AK('boec-mina_par');if(!off&&A[kp]){const al=since<.9?Math.min(1,(.9-since)*2.5):(now+seed)%3<.8?.35:0;if(al>0){c.save();c.globalAlpha=al;sp2(c,kp,now*6,cx,gy+r*.3,H,false,.92);c.restore()}}}
   else if(type==='smola'&&k0==='boec-ledyanaya-runa'){const W2=r*2.5,yc=gy-r*.05;spC(c,AK(k),0,cx,yc,W2);const kl=AK(k0+'_svet');if(A[kl]){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?1:.5+.3*Math.sin(now*2.3+seed);spC(c,kl,now*6+seed,cx,yc,W2*.66);c.restore()}}
-  else if(type==='smola'&&k0==='boec-zaseka'){const H=r*2.6;sp2(c,AK(k),0,cx,gy+r*.2,H,flip,.92);const kl=AK(k+'_char');if(A[kl]&&!(tw&&tw.off>now)){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?1:.55+.3*Math.sin(now*2.3+seed);sp2(c,kl,now*6+seed,cx,gy+r*.2,H,flip,.92);c.restore()}}
+  else if(type==='smola'&&k0==='boec-zaseka'){const H=r*2.6;sp2(c,AK(k),0,cx,gy+r*.2,H,flip,.92);const kl=AK(k0+'_char');if(A[kl]&&!(tw&&tw.off>now)){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?1:.55+.3*Math.sin(now*2.3+seed);sp2(c,kl,now*6+seed,cx,gy+r*.2,H,flip,.92);c.restore()}}
   else if(type==='pushka'&&k0==='boec-parovaya-pushka'){const fi=since<.2?2:since<1.1?3:(tw&&tw.cd<.5?1:0);sp2(c,AK(k),fi,cx,gy,r*3.3,flip)}
   else if(type==='pushka'&&k0==='boec-shagohod'){const fi=since<.18?1:since<.5?2:since<1.1?3:0;sp2(c,AK(k),fi,cx,gy,r*3.5,flip)}
   else if(type==='zenit'&&k0==='boec-aerostat'){sp2(c,AK(k),since<.35?1:0,cx,gy,r*3.9,flip)}
@@ -5591,9 +5591,9 @@ function artCoverFrame(S,t){const c=S.cv.getContext('2d'),C=S.C,s=S.s,M=S.M,X=x=
   /* жители обложки (09.11: CV.sz — поправка роста у тех, у кого голову «съели» шлем/оружие над ней, CV.k — все крупнее (город на фоне крупнее), CV.yb — своя линия шага; 08.11: +15%, канва 110 px, коза 71 px на фоне 640): вправо идут по ближней полосе, влево — по дальней; в каждой полосе одна скорость и равный шаг, дальнюю рисуем первой (07.11) */
   const yb=CV.yb||M.walkBaseline||585,span=S.w+200*s,lanes=CV.lanes.map(([dir,dy,vv,list])=>[dir,yb+dy,vv,list]);
   if(CV.kati&&HA('oblozhka-perekati-pole',C)){const span2=S.w+400*s,x=((t*60*s)%(span2*1.6))-100*s;if(x<span2)spC(c,AK('oblozhka-perekati-pole',C),t*8,x,Y(yb-14-Math.abs(Math.sin(t*3))*14),44*s,0)}
-  for(const[dir,ly,vv,list]of lanes)for(const[k,ph]of list){const goat=k.includes('koza'),x0=((t*vv*s+ph*span)%span)-100*s,x=dir>0?x0:S.w-x0,h=(goat?71:110)*s*(CV.k||1)*((CV.sz&&CV.sz[k])||1);sp2(c,AK(k,C),t*5+ph*7,x,Y(ly),h,dir<0);
-    if(CV.ogon&&k===CV.ogon&&HA('oblozhka-mag-ogon',C))ogon3(c,AK('oblozhka-mag-ogon',C),t*5+ph*7,x,Y(ly),h,dir<0,t);
-    if(CV.dym&&k===CV.dym&&HA('oblozhka-lyudoyashcher-dym',C))dym3(c,AK('oblozhka-lyudoyashcher-dym',C),t*5+ph*7,x,Y(ly),h,dir<0,t)}}
+  for(const[dir,ly,vv,list]of lanes)for(const[k,ph]of list){const goat=k.includes('koza'),x0=((t*vv*s+ph*span)%span)-100*s,x=dir>0?x0:S.w-x0,h=(goat?71:110)*s*(CV.k||1)*((CV.sz&&CV.sz[k])||1),fi=goat?t*6+ph*7:t*vv*1.25/(h/s*(STRIDE3[k]||.12))+ph*7;sp2(c,AK(k,C),fi,x,Y(ly),h,dir<0);
+    if(CV.ogon&&k===CV.ogon&&HA('oblozhka-mag-ogon',C))ogon3(c,AK('oblozhka-mag-ogon',C),fi,x,Y(ly),h,dir<0,t);
+    if(CV.dym&&k===CV.dym&&HA('oblozhka-lyudoyashcher-dym',C))dym3(c,AK('oblozhka-lyudoyashcher-dym',C),fi,x,Y(ly),h,dir<0,t)}}
 /* 14.11: огонь мага (гл. III) колышется — языки над кристаллом и над ладонью вырезаны из шага (tools/art/fx-oblozhki.py) и рисуются полосками: низ на месте, верх качается и вытягивается; [x0, верх, x1, срез] в px кадра 256×512 */
 const OGON3=[[[49,65,104,103],[208,159,243,212]],[[36,64,89,98],[199,167,228,214]],[[41,66,95,101],[204,162,243,214]],[[35,64,88,98],[199,163,232,214]]];
 function ogon3(c,key,fi,x,yF,h,flip,t){const a=A[key];if(!a||!a.img)return;const n=a.n||1,i=((Math.floor(fi)%n)+n)%n,w=h*a.w/a.h,kx=a.w/256,ky=a.h/512,q=h/512,N=12;
@@ -5613,16 +5613,18 @@ function dym3(c,key,fi,x,yF,h,flip,t){const a=A[key];if(!a||!a.img)return;const 
   for(let k=0;k<4;k++){const p=(t*.6+k/4)%1,sc=.3+p*.85,dw=a.w*q*sc,dh=a.h*q*sc,px=(mx-p*30+Math.sin(t*2+k*2)*3*p)*q,py=(my+4-p*62)*q+dh*.5*(1-p);c.globalAlpha=Math.min(1,p*14)*Math.min(1,(1-p)*2.2)*.95;c.drawImage(a.img,px-dw/2,py-dh,dw,dh)}
   c.restore()}
 
+/* 29.11: шаг на обложках — ноги не скользят. Раньше кадры шли 5 в секунду при скорости 19–21 px/с: ступни «бежали» вчетверо быстрее, чем человек двигался, — дёргано и будто топчутся на месте. Теперь полосы 30/33 px/с (55/60 и 36/40 — быстро, 29.11), частота кадров у каждого своя: 1,25 × скорость / (шаг за кадр × рост) — шажки чуть чаще, чтобы не было слишком рвано. STRIDE3 — на сколько сдвигается опорная ступня за кадр, в долях высоты полотна (у остальных .12); коза просто семенит 6 кадров/с */
+const STRIDE3={'oblozhka-pesh-ded_shag':.14,'oblozhka-pesh-paren_shag':.135,'oblozhka-pesh-baba_shag':.11,'oblozhka-pesh-vedunya_shag':.105};
 /* слои обложек глав: жители по двум полосам [направление, сдвиг от линии шага, скорость, [картинка, фаза]], мельница */
 /* 21.11: кот на обложках III–VII сидел в воздухе — своё место [x ступней, y ступней, рост] в пикселях фона 1536×640 */
 const KOT3={3:[1105,337,54],4:[1207,322,54],5:[1162,392,48],6:[1225,465,50],7:[750,530,55]};
-const COV3={1:{mill:'oblozhka-melnica_krylya',millV:.7,ogonki:1,lanes:[[-1,-5,19,[['oblozhka-pesh-baba_shag',0],['oblozhka-pesh-vedunya_shag',.5],['oblozhka-koza_shag',.5-90/1600]]],[1,6,21,[['oblozhka-pesh-ded_shag',0],['oblozhka-pesh-paren_shag',.5]]]]},
- 4:{flag:1,k:1.1,sz:{'oblozhka-pesh-latnik_shag':1.27,'oblozhka-pesh-ork_shag':1.15,'oblozhka-pesh-pishchalnik_shag':1.06},par:1,lanes:[[-1,-5,19,[['oblozhka-pesh-alhimik_shag',0],['oblozhka-pesh-ork_shag',.5]]],[1,6,21,[['oblozhka-pesh-latnik_shag',0],['oblozhka-pesh-pishchalnik_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
- 6:{flag:1,k:1.1,sz:{'oblozhka-pesh-ork-general_shag':1.17,'oblozhka-pesh-rycar_shag':1.09,'oblozhka-pesh-elfiyka-arhimag_shag':1.06},mast:1,drakon:1,lanes:[[-1,-5,19,[['oblozhka-pesh-elfiyka-arhimag_shag',0],['oblozhka-pesh-gnom-shtucernik_shag',.5]]],[1,6,21,[['oblozhka-pesh-rycar_shag',0],['oblozhka-pesh-ork-general_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
- 7:{flag:1,k:1.1,yb:560,dym:'oblozhka-pesh-lyudoyashcher-latnik_shag',chim:[[1153,268],[1172,267],[1219,311]],sz:{'oblozhka-pesh-lyudoyashcher-latnik_shag':1.15,'oblozhka-pesh-fedor_shag':1.09,'oblozhka-pesh-agla_shag':1.06},crack:1,armada:1,lanes:[[-1,-5,19,[['oblozhka-pesh-agla_shag',0],['oblozhka-pesh-goblin-snayper_shag',.5]]],[1,6,21,[['oblozhka-pesh-lyudoyashcher-latnik_shag',0],['oblozhka-pesh-fedor_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
- 5:{flag:1,k:1.1,sz:{'oblozhka-pesh-ork-latnik_shag':1.2,'oblozhka-pesh-mushketer_shag':1.12,'oblozhka-pesh-mag-molniy_shag':1.06},peg:1,lanes:[[-1,-5,19,[['oblozhka-pesh-mag-molniy_shag',0],['oblozhka-pesh-gnom-inzhener_shag',.5]]],[1,6,21,[['oblozhka-pesh-ork-latnik_shag',0],['oblozhka-pesh-mushketer_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
- 3:{flag:1,pyl:1,kati:1,ogon:'oblozhka-pesh-mag_shag',lanes:[[-1,-5,19,[['oblozhka-pesh-mag_shag',0],['oblozhka-pesh-goblin_shag',.5]]],[1,6,21,[['oblozhka-pesh-mechnik_shag',0],['oblozhka-pesh-luchnik_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
- 2:{mill:'oblozhka-mel-koleso',millV:.9,lanes:[[-1,-5,19,[['oblozhka-pesh-volhv_shag',0],['oblozhka-pesh-prohor_shag',.5],['oblozhka-koza_shag',.5-90/1600]]],[1,6,21,[['oblozhka-pesh-druzhinnik_shag',0],['oblozhka-pesh-fedka_shag',.5]]]]}};
+const COV3={1:{mill:'oblozhka-melnica_krylya',millV:.7,ogonki:1,lanes:[[-1,-5,30,[['oblozhka-pesh-baba_shag',0],['oblozhka-pesh-vedunya_shag',.5],['oblozhka-koza_shag',.5-90/1600]]],[1,6,33,[['oblozhka-pesh-ded_shag',0],['oblozhka-pesh-paren_shag',.5]]]]},
+ 4:{flag:1,k:1.1,sz:{'oblozhka-pesh-latnik_shag':1.27,'oblozhka-pesh-ork_shag':1.15,'oblozhka-pesh-pishchalnik_shag':1.06},par:1,lanes:[[-1,-5,30,[['oblozhka-pesh-alhimik_shag',0],['oblozhka-pesh-ork_shag',.5]]],[1,6,33,[['oblozhka-pesh-latnik_shag',0],['oblozhka-pesh-pishchalnik_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
+ 6:{flag:1,k:1.1,sz:{'oblozhka-pesh-ork-general_shag':1.17,'oblozhka-pesh-rycar_shag':1.09,'oblozhka-pesh-elfiyka-arhimag_shag':1.06},mast:1,drakon:1,lanes:[[-1,-5,30,[['oblozhka-pesh-elfiyka-arhimag_shag',0],['oblozhka-pesh-gnom-shtucernik_shag',.5]]],[1,6,33,[['oblozhka-pesh-rycar_shag',0],['oblozhka-pesh-ork-general_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
+ 7:{flag:1,k:1.1,yb:560,dym:'oblozhka-pesh-lyudoyashcher-latnik_shag',chim:[[1153,268],[1172,267],[1219,311]],sz:{'oblozhka-pesh-lyudoyashcher-latnik_shag':1.15,'oblozhka-pesh-fedor_shag':1.09,'oblozhka-pesh-agla_shag':1.06},crack:1,armada:1,lanes:[[-1,-5,30,[['oblozhka-pesh-agla_shag',0],['oblozhka-pesh-goblin-snayper_shag',.5]]],[1,6,33,[['oblozhka-pesh-lyudoyashcher-latnik_shag',0],['oblozhka-pesh-fedor_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
+ 5:{flag:1,k:1.1,sz:{'oblozhka-pesh-ork-latnik_shag':1.2,'oblozhka-pesh-mushketer_shag':1.12,'oblozhka-pesh-mag-molniy_shag':1.06},peg:1,lanes:[[-1,-5,30,[['oblozhka-pesh-mag-molniy_shag',0],['oblozhka-pesh-gnom-inzhener_shag',.5]]],[1,6,33,[['oblozhka-pesh-ork-latnik_shag',0],['oblozhka-pesh-mushketer_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
+ 3:{flag:1,pyl:1,kati:1,ogon:'oblozhka-pesh-mag_shag',lanes:[[-1,-5,30,[['oblozhka-pesh-mag_shag',0],['oblozhka-pesh-goblin_shag',.5]]],[1,6,33,[['oblozhka-pesh-mechnik_shag',0],['oblozhka-pesh-luchnik_shag',.5],['oblozhka-koza_shag',.5-90/1600]]]]},
+ 2:{mill:'oblozhka-mel-koleso',millV:.9,lanes:[[-1,-5,30,[['oblozhka-pesh-volhv_shag',0],['oblozhka-pesh-prohor_shag',.5],['oblozhka-koza_shag',.5-90/1600]]],[1,6,33,[['oblozhka-pesh-druzhinnik_shag',0],['oblozhka-pesh-fedka_shag',.5]]]]}};
 
 /* ---- общая обложка игры в шапке меню: Коллапс, воронка, осколки, искры, Васька ---- */
 const GCOV={on:false,last:0};
@@ -7211,14 +7213,16 @@ function uiShort(n){n=(n||'').trim();if(UISN[n])return UISN[n];let s=n.replace(/
 {const _rb=renderBar;renderBar=function(){const r=_rb.apply(this,arguments);try{for(const c of $('bar').children){const b=c.querySelector('b');if(b&&!c.querySelector('.sn')){const e=document.createElement('em');e.className='sn';e.textContent=uiShort(b.textContent);b.after(e)}
     const sm=c.querySelector('small');if(sm&&!sm.querySelector('.mw'))sm.innerHTML=sm.innerHTML.replace(/ (монет[а-я]*)$/,'<span class="mw"> $1</span>')}}catch(e){}return r}}
 
-/* --- 6. подсказка «в казне N монет — поставь бойца», если монеты лежат без дела: только в бою, после 14 с без покупок, не чаще раза в 40 с и не больше двух раз за уровень --- */
+/* --- 6. подсказка «в казне N монет — поставь бойца», если монеты лежат без дела: только в бою, после 14 с без покупок, не чаще раза в 40 с, раз за уровень
+   и не больше трёх раз за всю игру на этом устройстве (29.11, комментарий на Пикабу: «мешает по тридцатому разу»; счётчик localStorage gdkGoldHint) --- */
 const UIG={g:null,sig:'',t0:0,last:-99,n:0};
+function uiGH(){try{return +localStorage.getItem('gdkGoldHint')||0}catch(e){return 0}}
 setInterval(()=>{try{if(!uiFight()||G.paused){return}if(UIG.g!==G){UIG.g=G;UIG.sig='';UIG.t0=G.t;UIG.last=-99;UIG.n=0}
   const sig=G.towers.length+'|'+G.towers.reduce((a,t)=>a+(t.lvl||1),0);if(sig!==UIG.sig){UIG.sig=sig;UIG.t0=G.t}
-  if(G.wave<1||UIG.n>=2||G.t-UIG.t0<14||G.t-UIG.last<40)return;if(G.C===1&&G.L===1&&!save.tut)return;
+  if(G.wave<1||UIG.n>=1||uiGH()>=3||G.t-UIG.t0<14||G.t-UIG.last<40)return;if(G.C===1&&G.L===1&&!save.tut)return;
   let mc=1e9;for(const k of ORDER){const b=TYPES[k];if(G.C<b.from)continue;const c=costOf(k);if(c>0&&c<mc)mc=c}if(mc>=1e9)return;
   const g=Math.floor(G.gold);if(g<Math.max(100,mc*2))return;if(uiBusy()||uiT2()||UIQ.length)return;
-  UIG.last=G.t;UIG.n++;toast2(`💰 В казне ${g} монет лежит без дела — ${G.towers.length?'поставь ещё бойца или усиль старого':'поставь бойца у дороги'}.`);
+  UIG.last=G.t;UIG.n++;try{localStorage.setItem('gdkGoldHint',uiGH()+1)}catch(e){}toast2(`💰 В казне ${g} монет лежит без дела — ${G.towers.length?'поставь ещё бойца или усиль старого':'поставь бойца у дороги'}.`);
   for(const c of $('bar').children){c.classList.remove('uiPulse');void c.offsetWidth;c.classList.add('uiPulse')}setTimeout(()=>{for(const c of $('bar').children)c.classList.remove('uiPulse')},3200)}catch(e){}},500);
 
 /* --- 7. телефон (18.11): меньше закрытого поля ---
@@ -7324,6 +7328,29 @@ setInterval(()=>{try{if(!UZ.on||!G||UZ.pan||UZ.pinch)return;const tc=tutCells();
 /* часть 3 ставит всплывающую строку по рамке полотна (toastPos); при приближении полотно шире экрана — ставим по видимому полю */
 if(typeof toastPos==='function'){const _tp=toastPos;toastPos=function(){const r=_tp.apply(this,arguments);try{if(UZ.on&&!$('game').hidden){const t=$('toast2'),f=uzFld().getBoundingClientRect();
   if(t&&f.width){t.style.left=(f.left+f.width/2)+'px';t.style.top=(f.top+6)+'px';t.style.maxWidth=Math.max(200,f.width-16)+'px'}}}catch(e){}return r}}
+
+/* --- 9. окно выбранного бойца (29.11, комментарий на Пикабу: «у крестьянина Усилить внизу слева, а у лучника там Продать») ---
+   а) «Усилить» всегда на своём месте: на 3/3 вместо надписи «Предельный уровень» — неактивная кнопка «Предел · 3/3»;
+   б) на телефоне окно постоянной ширины, кнопки отдельной строкой: «Усилить» слева, «Продать» и ✕ справа — не гуляют от длины строки урона;
+   в) продажа вторым нажатием в течение 3 с (первое меняет надпись на «Да, продать»). Окно перерисовывается при смене казны — состояние в UISL. */
+const UISL={t:null,at:0};
+{const st=document.createElement('style');st.textContent=`
+.dock .uiBtns{display:flex;align-items:center;gap:8px}.dock .uiBtns .uiGap{flex:1}
+.dock .btn.uiArm{background:#8a2a1e;border-color:#e0705a;color:#fff}
+body.compact .dock.uiSel{width:min(560px,70vw);max-width:none;box-sizing:border-box}
+body.compact .dock.uiSel .uiBtns{flex:1 1 100%}`;document.head.appendChild(st)}
+{const _dk=dock;dock=function(){const r=_dk.apply(this,arguments);try{const d=$('dock'),t=G&&G.sel;d.classList.toggle('uiSel',!!t);if(!t)return r;
+  if(!$('dUp')){const sp=[...d.children].find(e=>e.tagName==='SPAN'&&/Предельн/.test(e.textContent));
+    if(sp){const b=document.createElement('button');b.className='btn';b.id='dUp';b.disabled=true;b.textContent='Предел · 3/3';sp.replaceWith(b)}}
+  const up=$('dUp'),x=$('dX');if(up&&x&&!d.querySelector('.uiBtns')){const w=document.createElement('div');w.className='uiBtns';
+    const rest=[];for(let e=up.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);
+    d.insertBefore(w,up);w.appendChild(up);const g=document.createElement('span');g.className='uiGap';w.appendChild(g);for(const e of rest)w.appendChild(e)}
+  const s=$('dSell');if(s&&s.onclick){const go=s.onclick,txt=s.textContent;
+    const arm=()=>{s.textContent='Да, продать'+txt.replace(/^Продать/,'');s.classList.add('uiArm')};
+    if(UISL.t===t&&Date.now()-UISL.at<3000)arm();
+    s.onclick=function(ev){if(UISL.t===t&&Date.now()-UISL.at<3000){UISL.t=null;return go.call(this,ev)}
+      UISL.t=t;UISL.at=Date.now();arm();setTimeout(()=>{if(UISL.t===t&&Date.now()-UISL.at>=2900){UISL.t=null;if(s.isConnected){s.textContent=txt;s.classList.remove('uiArm')}}},3000)}}
+}catch(e){}return r}}
 /*}UI1*/
 window.__appPause=()=>{try{if(G&&!G.over&&!G.paused&&!$('game').hidden&&$('modal').hidden)$('bPause').click();if(AC&&AC.state==='running')AC.suspend()}catch(e){}};
 window.__appResume=()=>{try{if(AC&&!save.mute&&!_adOn)AC.resume()}catch(e){}};
