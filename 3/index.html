@@ -639,7 +639,7 @@ TIP3[7]={ratnik:'Людоящер в паровом доспехе: бьёт в�
 
 const CH=CH3;
 
-const G3ART_ALL={},G3MAN={},G3ZM={},G3ST={};let G3SRC={"2":"art3/glava-2.cc26b56f.js","3":"art3/glava-3.776c43b0.js","4":"art3/glava-4.9009572f.js","5":"art3/glava-5.86cdc91b.js","6":"art3/glava-6.131f8091.js","7":"art3/glava-7.1b6d0081.js"};
+const G3ART_ALL={},G3MAN={},G3ZM={},G3ST={};let G3SRC={"2":"art3/glava-2.cc26b56f.js","3":"art3/glava-3.776c43b0.js","4":"art3/glava-4.6b6650fa.js","5":"art3/glava-5.d61c845d.js","6":"art3/glava-6.131f8091.js","7":"art3/glava-7.1b6d0081.js"};
 function g3reg(K,art,man,zm){const s=G3ST[K]||(G3ST[K]={});if(s.reg)return;s.reg=true;s.art=art;s.man=man;if(zm)G3ZM[K]=zm;if(s.cb)s.cb()}
 window.g3reg=g3reg;  // файлы глав зовут её снаружи: код игры живёт в своей области видимости
 /*G3K{1*/
@@ -5469,7 +5469,7 @@ const TART3={6:{ratnik:'boec-rycar',strel:'boec-gnom-shtucernik',mag:'boec-elfiy
  4:{ratnik:'boec-latnik',strel:'boec-pishchalnik',mag:'boec-alhimik',smola:'boec-mina',podr:'boec-ork-berserk',pushka:'boec-bombarda',banner:'boec-knyazhiy-voevoda'},
  3:{ratnik:'boec-mechnik',strel:'boec-luchnik',mag:'boec-ognennyi-mag',smola:'boec-runnaya-set',podr:'boec-goblin-podryvnik',pushka:'boec-kamnemet',banner:'boec-voevoda'}};
 function artTower(c,type,cx,cy,r,lvl,ang,tw){const k0=G&&(TART3[G.C]||{})[type];if(!G||!k0||!(HA(k0+'_pokoy')||HA(k0)))return false;
-  /* ступени 2–3 (26.11, гл. I–III): свои картинки boec-*-2 / -3, нет — облик ступени 1 */
+  /* ступени 2–3 (26.11 гл. I–III, 29.11 гл. IV–V; турель — по ступени инженера): свои картинки boec-*-2 / -3, нет — облик ступени 1 */
   const ks=lvl>=2?k0+'-'+Math.min(3,lvl):'',k=ks&&(HA(ks+'_pokoy')||HA(ks))?ks:k0,glowK=k!==k0;
   const now=G.t,since=tw&&tw.atkT!=null?now-tw.atkT:9,flip=Math.cos(ang==null?0:ang)<0,gy=cy+r*.55,seed=tw?tw.x*7+tw.y*3:0;
   c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(cx,gy,r*1.05,r*.32,0,0,7);c.fill();
@@ -5480,7 +5480,7 @@ function artTower(c,type,cx,cy,r,lvl,ang,tw){const k0=G&&(TART3[G.C]||{})[type];
     else if(!off&&glowK){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?.5:.1+.08*Math.sin(now*2.5+seed);sp2(c,AK(k),0,cx,gy+r*.3,H,false,.92);c.restore()}}
   else if(type==='smola'&&k0==='boec-mina'){const H=r*2.2,off=tw&&(tw.off>now||tw.stun>now);c.save();if(off)c.globalAlpha=.6;sp2(c,AK(k),0,cx,gy+r*.3,H,false,.92);c.restore();
     const kp=AK('boec-mina_par');if(!off&&A[kp]){const al=since<.9?Math.min(1,(.9-since)*2.5):(now+seed)%3<.8?.35:0;if(al>0){c.save();c.globalAlpha=al;sp2(c,kp,now*6,cx,gy+r*.3,H,false,.92);c.restore()}}}
-  else if(type==='smola'&&k0==='boec-ledyanaya-runa'){const W2=r*2.5,yc=gy-r*.05;spC(c,AK(k),0,cx,yc,W2);const kl=AK(k+'_svet');if(A[kl]){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?1:.5+.3*Math.sin(now*2.3+seed);spC(c,kl,now*6+seed,cx,yc,W2*.66);c.restore()}}
+  else if(type==='smola'&&k0==='boec-ledyanaya-runa'){const W2=r*2.5,yc=gy-r*.05;spC(c,AK(k),0,cx,yc,W2);const kl=AK(k0+'_svet');if(A[kl]){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?1:.5+.3*Math.sin(now*2.3+seed);spC(c,kl,now*6+seed,cx,yc,W2*.66);c.restore()}}
   else if(type==='smola'&&k0==='boec-zaseka'){const H=r*2.6;sp2(c,AK(k),0,cx,gy+r*.2,H,flip,.92);const kl=AK(k+'_char');if(A[kl]&&!(tw&&tw.off>now)){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=since<.4?1:.55+.3*Math.sin(now*2.3+seed);sp2(c,kl,now*6+seed,cx,gy+r*.2,H,flip,.92);c.restore()}}
   else if(type==='pushka'&&k0==='boec-parovaya-pushka'){const fi=since<.2?2:since<1.1?3:(tw&&tw.cd<.5?1:0);sp2(c,AK(k),fi,cx,gy,r*3.3,flip)}
   else if(type==='pushka'&&k0==='boec-shagohod'){const fi=since<.18?1:since<.5?2:since<1.1?3:0;sp2(c,AK(k),fi,cx,gy,r*3.5,flip)}
@@ -5501,7 +5501,7 @@ function artTower(c,type,cx,cy,r,lvl,ang,tw){const k0=G&&(TART3[G.C]||{})[type];
     else if(off){for(let i=0;i<3;i++){const q=((now*.6+i/3)%1);c.fillStyle=`rgba(200,200,200,${.5*(1-q)})`;c.beginPath();c.arc(cx+Math.sin(now*2+i)*r*.2,gy-H*.25-q*r*1.4,r*(.12+q*.25),0,7);c.fill()}}}
   else{if(type==='podr'&&tw&&tw.rage>.15&&HA('effekt-yarost')){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,tw.rage)*.85;sp2(c,AK('effekt-yarost'),now*8+seed,cx,gy+r*.1,r*3.2,false,.95);c.restore()}
     const atk=since<.4,key=AK(k+(atk?'_ataka':'_pokoy')),fi=atk?(since<.14?0:1):Math.floor(now*1.1+seed);sp2(c,key,fi,cx,gy,r*2.9,flip);
-    if(type==='podr'&&k0==='boec-gnom-inzhener'){const kt=AK('boec-turel');if(A[kt]){const d=flip?-1:1;sp2(c,kt,since<.15?1:0,cx+d*r*.95,gy+r*.12,r*1.5,flip)}}
+    if(type==='podr'&&k0==='boec-gnom-inzhener'){const kt0=AK('boec-turel'+(k!==k0?k.slice(k0.length):'')),kt=A[kt0]?kt0:AK('boec-turel');if(A[kt]){const d=flip?-1:1;sp2(c,kt,since<.15?1:0,cx+d*r*.95,gy+r*.12,r*1.5,flip)}}
     if(type==='strel'&&(k0==='boec-pishchalnik'||k0==='boec-mushketer')&&since<.5&&HA('effekt-dym-vystrela')){const d=flip?-1:1;c.save();c.globalAlpha=1-since*2;spC(c,AK('effekt-dym-vystrela'),since*8,cx+d*r*1.15,gy-r*1.25,r*1.6);c.restore()}}
   if(tw&&tw.sleep>now&&HA('effekt-son'))spC(c,AK('effekt-son'),now*4,cx,gy-r*2.5,r*1.9);
   else if(tw&&tw.stun>now&&tw.stun-now<5&&HA('effekt-oglushen'))spC(c,AK('effekt-oglushen'),now*8,cx,gy-r*2.6,r*1.7);
