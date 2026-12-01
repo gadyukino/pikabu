@@ -6946,6 +6946,18 @@ function bubble3(c,T,x,y,txt,al){const fs=Math.max(12,Math.round(T*.34)),pad=fs*
   for(const b of G.jb3){const a=G.t-b.t0,al=Math.min(1,a/.15,(b.dur-a)/.3),[x,y]=r3Pos(b.who),pop=a<.15?.85+a:1;
     ctx.save();ctx.translate(x*T,y*T);ctx.scale(pop,pop);ctx.translate(-x*T,-y*T);bubble3(ctx,T,x,y,b.txt,Math.max(0,al));ctx.restore()}}}
 
+/* ---------- вожак (29.11, как в части 1 — комментарий на Пикабу: «главарь прорвался — какая же это победа») ----------
+   а) прорыв вожака = поражение: вожак у околицы не исчезает, жители — 0, дальше обычный ход — «Второй шанс» (pushBack отбросит и вожака) или поражение;
+   б) при появлении вожака — предупреждение;
+   в) здоровье вожака ×BOSSK[глава]: пользователь просил ослаблять вдвое меньше, чем нужно боту (бот — window.__bossK для проб). */
+/* 30.11: ослабление — половина нужного боту, чтобы доля побед на уровне вожака стала как до правила; бот (real, 8 попыток): нужно ×.6 в I, ×1 во II и VII, ×.7 в III, ×.5 в IV и VI, ×.4 в V */
+const BOSSK={1:.8,2:1,3:.85,4:.75,5:.7,6:.75,7:1};
+function bossK(){if(window.__bossK!=null)return window.__bossK;return BOSSK[G.C]||1}
+{const _sb=spawn;spawn=function(role){const r=_sb.apply(this,arguments);try{if(role==='boss'&&G){const e=G.enemies[G.enemies.length-1];if(e&&e.role==='boss'&&!e.bossK){const k=bossK();e.bossK=k;e.hp*=k;e.max*=k}}
+  if(role==='boss'&&G&&!G.bossWarn){G.bossWarn=1;const m='⚠ Вожак идёт! Если он прорвётся — оборона падёт.';if(typeof toast2==='function')toast2(m);else G.fx.push({type:'text',x:9,y:1.6,txt:m,life:3,max:3,col:'#f06040'})}}catch(x){}return r}}
+{const _m=moveEnemy;moveEnemy=function(e,dt){const r=_m.apply(this,arguments);try{if(e.role==='boss'&&e.done&&!e.dead&&G&&!G.over){e.done=false;
+  G.bossLeak=1;if(G.lives>0){G.lives=0;G.flash=.6;sfx('leak',.6);shake(.4);G.fx.push({type:'text',x:9,y:1.6,txt:'Вожак прорвался!',life:2.5,max:2.5,col:'#f06040'})}}}catch(x){}return r}}
+
 function curChapter(){return Math.min(READY,Math.ceil(save.max/LPC))}
 function renderMenu(){
   const list=$('chapters');list.innerHTML='';$('allOpen').checked=!!save.all;const cur=curChapter();

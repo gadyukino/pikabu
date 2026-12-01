@@ -5049,6 +5049,10 @@ BAL_7[9]=.72;
 BAL_C[10]=.8*1.27;
 /* вожаки (14.11, просьба пользователя): VII–IX ещё +7%, королева X +10% */
 BAL_7[7]*=1.07;BAL_7[8]*=1.07;BAL_7[9]*=1.07;BAL_7[10]*=1.1;
+/* 01.12 (решение пользователя): с кузней «по звёздам» (2,6★ за уровень) главы V–X были легче II–IV — запас прочности бота ур. 3–7 ≈1,9–2,4 против ≈1,7.
+   Закрыта половина разрыва: враги V +13%, VI +10%, VII +12%, VIII +13%, IX–X +28%. Уровень вожака (8) не меняется — BAL_7 делится на то же число;
+   вожак VII дополнительно ×0,9 (бот не проходил его даже с полной кузней — нужно было ×0,8, ослаблено вдвое меньше). */
+{const k={5:1.13,6:1.1,7:1.12,8:1.13,9:1.28,10:1.28};for(const c in k){BAL_C[c]*=k[c];BAL_7[c]/=k[c]}BAL_7[7]*=.9}
 /* уровень 7 (предпоследний) глав II–VI: враги на 3% крепче (13.11) */
 const BAL_L7={2:1.03,3:1.03,4:1.03,5:1.03,6:1.03};
 /* отдельные уровни глав: {глава: {уровень: множитель здоровья врагов}} (14.11) */
@@ -6284,6 +6288,17 @@ function openAch(){achCheck();const n=achN(),t=achTier(n),a=achS();
  background:#2a1418;border:1px solid var(--gold);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,1.3,.4,1);color:#f0e4c9}
 .achToast.on{transform:translate(-50%,0)}.achToast .aic{font-size:28px}.achToast small{display:block;color:var(--gold-dim);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
 .achToast b{display:block;color:var(--gold);font-size:17px}.achToast i{display:block;font-style:normal;font-size:13px;color:#f0e4c9}`;document.head.appendChild(s)}
+/* ---------- вожак (29.11, как в части 1 — комментарий на Пикабу: «главарь прорвался — какая же это победа») ----------
+   а) прорыв вожака = поражение: вожак у околицы не исчезает, жители — 0, дальше обычный ход — «Второй шанс» (pushBack отбросит и вожака) или поражение;
+   б) при появлении вожака — предупреждение;
+   в) здоровье вожака ×BOSSK[глава]: пользователь просил ослаблять вдвое меньше, чем нужно боту (бот — window.__bossK для проб). */
+/* 30.11: ослабление — половина нужного боту, чтобы доля побед на уровне вожака стала как до правила; бот (sim, 1 прогон): нужно ×1 в I, ×.7 во II–III и VIII, ×.6 в IV–V, ×.5 в VI–VII и X, ×.9 в IX */
+const BOSSK={1:1,2:.85,3:.85,4:.8,5:.8,6:.75,7:.75,8:.85,9:.95,10:.75};
+function bossK(){if(window.__bossK!=null)return window.__bossK;return BOSSK[G.K]||1}
+{const _sb=spawn;spawn=function(role){const r=_sb.apply(this,arguments);try{if(role==='boss'&&G){const e=G.enemies[G.enemies.length-1];if(e&&e.role==='boss'&&!e.bossK){const k=bossK();e.bossK=k;e.hp*=k;e.max*=k}}
+  if(role==='boss'&&G&&!G.bossWarn){G.bossWarn=1;const m='⚠ Вожак идёт! Если он прорвётся — оборона падёт.';if(typeof toast2==='function')toast2(m);else G.fx.push({type:'text',x:9,y:1.6,txt:m,life:3,max:3,col:'#f06040'})}}catch(x){}return r}}
+{const _m=moveEnemy;moveEnemy=function(e,dt){const r=_m.apply(this,arguments);try{if(e.role==='boss'&&e.done&&!e.dead&&G&&!G.over){e.done=false;
+  G.bossLeak=1;if(G.lives>0){G.lives=0;G.flash=.6;sfx('leak',.6);shake(.4);G.fx.push({type:'text',x:9,y:1.6,txt:'Вожак прорвался!',life:2.5,max:2.5,col:'#f06040'})}}}catch(x){}return r}}
 
 function curChapter(){return Math.min(OPEN_K,Math.ceil(save.max/LPC))}
 function renderMenu(){
@@ -6628,14 +6643,16 @@ function uiShort(n){n=(n||'').trim();if(UISN[n])return UISN[n];let s=n.replace(/
 {const _rb=renderBar;renderBar=function(){const r=_rb.apply(this,arguments);try{for(const c of $('bar').children){const b=c.querySelector('b');if(b&&!c.querySelector('.sn')){const e=document.createElement('em');e.className='sn';e.textContent=uiShort(b.textContent);b.after(e)}
     const sm=c.querySelector('small');if(sm&&!sm.querySelector('.mw'))sm.innerHTML=sm.innerHTML.replace(/ (монет[а-я]*)$/,'<span class="mw"> $1</span>')}}catch(e){}return r}}
 
-/* --- 6. подсказка «в казне N монет — поставь бойца», если монеты лежат без дела: только в бою, после 14 с без покупок, не чаще раза в 40 с и не больше двух раз за уровень --- */
+/* --- 6. подсказка «в казне N монет — поставь бойца», если монеты лежат без дела: только в бою, после 14 с без покупок, не чаще раза в 40 с, раз за уровень
+   и не больше трёх раз за всю игру на этом устройстве (29.11, комментарий на Пикабу: «мешает по тридцатому разу»; счётчик localStorage gdkGoldHint) --- */
 const UIG={g:null,sig:'',t0:0,last:-99,n:0};
+function uiGH(){try{return +localStorage.getItem('gdkGoldHint')||0}catch(e){return 0}}
 setInterval(()=>{try{if(!uiFight()||G.paused){return}if(UIG.g!==G){UIG.g=G;UIG.sig='';UIG.t0=G.t;UIG.last=-99;UIG.n=0}
   const sig=G.towers.length+'|'+G.towers.reduce((a,t)=>a+(t.lvl||1),0);if(sig!==UIG.sig){UIG.sig=sig;UIG.t0=G.t}
-  if(G.wave<1||UIG.n>=2||G.t-UIG.t0<14||G.t-UIG.last<40)return;if(G.C===1&&G.L===1&&!save.tut)return;
+  if(G.wave<1||UIG.n>=1||uiGH()>=3||G.t-UIG.t0<14||G.t-UIG.last<40)return;if(G.C===1&&G.L===1&&!save.tut)return;
   let mc=1e9;for(const k of ORDER){const b=TYPES[k];if(G.C<b.from)continue;const c=costOf(k);if(c>0&&c<mc)mc=c}if(mc>=1e9)return;
   const g=Math.floor(G.gold);if(g<Math.max(100,mc*2))return;if(uiBusy()||uiT2()||UIQ.length)return;
-  UIG.last=G.t;UIG.n++;toast2(`💰 В казне ${g} монет лежит без дела — ${G.towers.length?'поставь ещё бойца или усиль старого':'поставь бойца у дороги'}.`);
+  UIG.last=G.t;UIG.n++;try{localStorage.setItem('gdkGoldHint',uiGH()+1)}catch(e){}toast2(`💰 В казне ${g} монет лежит без дела — ${G.towers.length?'поставь ещё бойца или усиль старого':'поставь бойца у дороги'}.`);
   for(const c of $('bar').children){c.classList.remove('uiPulse');void c.offsetWidth;c.classList.add('uiPulse')}setTimeout(()=>{for(const c of $('bar').children)c.classList.remove('uiPulse')},3200)}catch(e){}},500);
 
 /* --- 7. телефон (18.11): меньше закрытого поля ---
@@ -6741,6 +6758,29 @@ setInterval(()=>{try{if(!UZ.on||!G||UZ.pan||UZ.pinch)return;const tc=tutCells();
 /* часть 3 ставит всплывающую строку по рамке полотна (toastPos); при приближении полотно шире экрана — ставим по видимому полю */
 if(typeof toastPos==='function'){const _tp=toastPos;toastPos=function(){const r=_tp.apply(this,arguments);try{if(UZ.on&&!$('game').hidden){const t=$('toast2'),f=uzFld().getBoundingClientRect();
   if(t&&f.width){t.style.left=(f.left+f.width/2)+'px';t.style.top=(f.top+6)+'px';t.style.maxWidth=Math.max(200,f.width-16)+'px'}}}catch(e){}return r}}
+
+/* --- 9. окно выбранного бойца (29.11, комментарий на Пикабу: «у крестьянина Усилить внизу слева, а у лучника там Продать») ---
+   а) «Усилить» всегда на своём месте: на 3/3 вместо надписи «Предельный уровень» — неактивная кнопка «Предел · 3/3»;
+   б) на телефоне окно постоянной ширины, кнопки отдельной строкой: «Усилить» слева, «Продать» и ✕ справа — не гуляют от длины строки урона;
+   в) продажа вторым нажатием в течение 3 с (первое меняет надпись на «Да, продать»). Окно перерисовывается при смене казны — состояние в UISL. */
+const UISL={t:null,at:0};
+{const st=document.createElement('style');st.textContent=`
+.dock .uiBtns{display:flex;align-items:center;gap:8px}.dock .uiBtns .uiGap{flex:1}
+.dock .btn.uiArm{background:#8a2a1e;border-color:#e0705a;color:#fff}
+body.compact .dock.uiSel{width:min(560px,70vw);max-width:none;box-sizing:border-box}
+body.compact .dock.uiSel .uiBtns{flex:1 1 100%}`;document.head.appendChild(st)}
+{const _dk=dock;dock=function(){const r=_dk.apply(this,arguments);try{const d=$('dock'),t=G&&G.sel;d.classList.toggle('uiSel',!!t);if(!t)return r;
+  if(!$('dUp')){const sp=[...d.children].find(e=>e.tagName==='SPAN'&&/Предельн/.test(e.textContent));
+    if(sp){const b=document.createElement('button');b.className='btn';b.id='dUp';b.disabled=true;b.textContent='Предел · 3/3';sp.replaceWith(b)}}
+  const up=$('dUp'),x=$('dX');if(up&&x&&!d.querySelector('.uiBtns')){const w=document.createElement('div');w.className='uiBtns';
+    const rest=[];for(let e=up.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);
+    d.insertBefore(w,up);w.appendChild(up);const g=document.createElement('span');g.className='uiGap';w.appendChild(g);for(const e of rest)w.appendChild(e)}
+  const s=$('dSell');if(s&&s.onclick){const go=s.onclick,txt=s.textContent;
+    const arm=()=>{s.textContent='Да, продать'+txt.replace(/^Продать/,'');s.classList.add('uiArm')};
+    if(UISL.t===t&&Date.now()-UISL.at<3000)arm();
+    s.onclick=function(ev){if(UISL.t===t&&Date.now()-UISL.at<3000){UISL.t=null;return go.call(this,ev)}
+      UISL.t=t;UISL.at=Date.now();arm();setTimeout(()=>{if(UISL.t===t&&Date.now()-UISL.at>=2900){UISL.t=null;if(s.isConnected){s.textContent=txt;s.classList.remove('uiArm')}}},3000)}}
+}catch(e){}return r}}
 /*}UI1*/
 window.__appPause=()=>{try{if(G&&!G.over&&!G.paused&&!$('game').hidden&&$('modal').hidden)$('bPause').click();if(AC&&AC.state==='running')AC.suspend()}catch(e){}};
 window.__appResume=()=>{try{if(AC&&!save.mute&&!_adOn)AC.resume()}catch(e){}};
