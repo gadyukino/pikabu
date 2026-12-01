@@ -3825,9 +3825,9 @@ function endLevel(win){perfLevelEnd();
     const sub=last?'Все семь глав пройдены. Гадюкино снова столица — теперь Чародола.'
       :chapterDone?(C<READY?`Гадюкино растёт: теперь это ${CH[C].set.toLowerCase()}. Новый враг: ${CH[C].foe}.`:`Глава ${ROMAN[C]} «${CH[C].set}» уже в работе: Гадюкино растёт, а из холмов поглядывают ${CH[C].foe}. Скоро!`)
       :`Уцелело жителей: ${popOf(G.lives)} из ${popOf(G.lives0||20)}.`;
-    modal(`<h2>${title}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${sub}</p>${next?offerBonus():''}${forgeTip()}${rateOffer()}
+    modal(`<h2>${title}</h2><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${sub}</p>${next?offerBonus():''}${forgeTip()}${rateOffer()}${_pkbSupport(C)}
       <div class="row">${next?'<button class="btn primary" id="mNext">Дальше</button>':''}<button class="btn" id="mRetry">Переиграть</button><button class="btn" id="mMenu">К главам</button></div>`);
-    if(next)$('mNext').onclick=()=>startLevel(next[0],next[1]);$('mRetry').onclick=()=>startLevel(C,L);$('mMenu').onclick=toMenu;bindBonus(showResult);bindRate();bindForgeTip()};
+    if(next)$('mNext').onclick=()=>startLevel(next[0],next[1]);$('mRetry').onclick=()=>startLevel(C,L);$('mMenu').onclick=toMenu;bindBonus(showResult);bindRate();bindForgeTip();_pkbShopBind()};
   if(L===LPC)showVictory(C===NCH?'Чародол спасён. Все семь глав пройдены!':`Глава ${ROMAN[C-1]} пройдена`,()=>bigIssue(C,showResult));  // после вожака рекламы нет
   else if(AD_LEVELS.includes(L))showAd(showResult);else showResult();
 }
@@ -3856,6 +3856,8 @@ function _pkbShopBox(){const s=window.__pkb;if(!s||!s.store||!_pkbProd)return ''
   return (st?'<div class="bonus shop"><span><b>Лавка Прохора.</b> Звёзды кузнеца — сразу, без роликов.</span><span class="shopb">'+st+'</span></div>':'')+
     (save.noads?'<div class="bonus shop mute"><span><b>Реклама между уровнями отключена.</b> Спасибо, что поддержали Гадюкино!</span></div>'
       :_pkbProd.noads?'<div class="bonus shop"><span><b>Без рекламы между уровнями</b> — навсегда в этой игре. Ролики за звёзды остаются по желанию.</span><span class="shopb">'+b('noads')+'</span></div>':'')}
+function _pkbSupport(c){if(!(c>=2)||save.noads||save.supAsk||!_pkbProd||!_pkbProd.noads)return '';save.supAsk=1;store();
+  return '<div class="bonus shop pkbsup"><span><b>Поддержите Гадюкино!</b> А заодно избавьтесь от рекламы между уровнями — навсегда.</span><span class="shopb"><button class="btn" data-pbuy="noads">Поддержать · '+_pkbProd.noads+'</button></span></div>'}
 /* перерисовка открытой кузницы: openForge(true) меняет только звёзды, ролики и улучшения — лавку ставим заново сами */
 function _pkbForgeRe(){try{const mc=$('mcard');if($('modal').hidden||!mc.querySelector('.forge'))return;openForge(true);
   mc.querySelectorAll('.bonus.shop').forEach(e=>e.remove());const f=mc.querySelector('.forge');if(f)f.insertAdjacentHTML('beforebegin',_pkbShopBox());_pkbShopBind()}catch(e){}}
@@ -3867,7 +3869,7 @@ function _pkbGrant(k,id){const it=_PKBUY[k];if(!it)return false;const ids=save.p
 /* расходуемую подтверждаем только после записи сохранения в облако */
 function _pkbConsume(s,p){if(!p||!p.isConsumable)return;let f;try{s.storage.set('save',save);f=s.storage.flush()}catch(e){}
   Promise.resolve(f).catch(()=>{}).then(()=>{try{return s.store.consumePurchase(p.purchaseId)}catch(e){}}).catch(()=>{})}
-function _pkbThanks(k){try{sfx('coin')}catch(e){}_pkbForgeRe();const it=_PKBUY[k];
+function _pkbThanks(k){try{sfx('coin')}catch(e){}_pkbForgeRe();try{document.querySelectorAll('.pkbsup').forEach(e=>e.remove())}catch(e){}const it=_PKBUY[k];
   toast2(it&&it.s?'Прохор получил ★ '+it.s+' — звёзды уже в кузнице.':'Рекламы между уровнями больше не будет. Спасибо!')}
 function _pkbShopInit(s){if(!s||!s.store)return;
   try{s.store.getProducts().then(ps=>{const m={};for(const p of ps||[])if(p&&_PKBUY[p.id])m[p.id]=p.formattedPrice||Math.round(p.price/100)+' ₽';
