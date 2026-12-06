@@ -5530,7 +5530,7 @@ if(typeof toastPos==='function'){const _tp=toastPos;toastPos=function(){const r=
 
 /* --- 9. окно выбранного бойца (29.11, комментарий на Пикабу: «у крестьянина Усилить внизу слева, а у лучника там Продать») ---
    а) «Усилить» всегда на своём месте: на 3/3 вместо надписи «Предельный уровень» — неактивная кнопка «Предел · 3/3»;
-   б) на телефоне окно постоянной ширины, кнопки отдельной строкой: «Усилить» слева, «Продать» и ✕ справа — не гуляют от длины строки урона;
+   б) на телефоне окно постоянной ширины, кнопки отдельной строкой: «Продать» слева, «Усилить» и ✕ справа (06.12, пользователь: правше удобнее «Усилить» под большим пальцем) — не гуляют от длины строки урона;
    в) продажа вторым нажатием в течение 3 с (первое меняет надпись на «Да, продать»). Окно перерисовывается при смене казны — состояние в UISL. */
 const UISL={t:null,at:0};
 {const st=document.createElement('style');st.textContent=`
@@ -5543,7 +5543,8 @@ body.compact .dock.uiSel .uiBtns{flex:1 1 100%}`;document.head.appendChild(st)}
     if(sp){const b=document.createElement('button');b.className='btn';b.id='dUp';b.disabled=true;b.textContent='Предел · 3/3';sp.replaceWith(b)}}
   const up=$('dUp'),x=$('dX');if(up&&x&&!d.querySelector('.uiBtns')){const w=document.createElement('div');w.className='uiBtns';
     const rest=[];for(let e=up.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);
-    d.insertBefore(w,up);w.appendChild(up);const g=document.createElement('span');g.className='uiGap';w.appendChild(g);for(const e of rest)w.appendChild(e)}
+    const lf=rest[0]&&rest[0]!==x?rest.shift():null;  // «Продать» (у героя ч.4 — надпись) — слева, «Усилить» — справа под большой палец (06.12)
+    d.insertBefore(w,up);if(lf)w.appendChild(lf);const g=document.createElement('span');g.className='uiGap';w.appendChild(g);w.appendChild(up);for(const e of rest)w.appendChild(e)}
   const s=$('dSell');if(s&&s.onclick){const go=s.onclick,txt=s.textContent;
     const arm=()=>{s.textContent='Да, продать'+txt.replace(/^Продать/,'');s.classList.add('uiArm')};
     if(UISL.t===t&&Date.now()-UISL.at<3000)arm();
