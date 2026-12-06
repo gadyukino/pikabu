@@ -7344,21 +7344,22 @@ if(typeof toastPos==='function'){const _tp=toastPos;toastPos=function(){const r=
 
 /* --- 9. окно выбранного бойца (29.11, комментарий на Пикабу: «у крестьянина Усилить внизу слева, а у лучника там Продать») ---
    а) «Усилить» всегда на своём месте: на 3/3 вместо надписи «Предельный уровень» — неактивная кнопка «Предел · 3/3»;
-   б) на телефоне окно постоянной ширины, кнопки отдельной строкой: «Продать» слева, «Усилить» и ✕ справа (06.12, пользователь: правше удобнее «Усилить» под большим пальцем) — не гуляют от длины строки урона;
+   б) на телефоне окно постоянной ширины, кнопки отдельной строкой: «Продать» слева, «Усилить» и ✕ справа (06.12, пользователь: правше удобнее «Усилить» под большим пальцем; только телефон (сенсор, pointer:coarse; компактный режим бывает и на ПК — окно Пикабу высотой 512) — на ПК, и встроенном, и полноэкранном, прежний порядок «Усилить», «Продать», ✕ — к нему привыкли) — не гуляют от длины строки урона;
    в) продажа вторым нажатием в течение 3 с (первое меняет надпись на «Да, продать»). Окно перерисовывается при смене казны — состояние в UISL. */
 const UISL={t:null,at:0};
 {const st=document.createElement('style');st.textContent=`
 .dock .uiBtns{display:flex;align-items:center;gap:8px}.dock .uiBtns .uiGap{flex:1}
 .dock .btn.uiArm{background:#8a2a1e;border-color:#e0705a;color:#fff}
 body.compact .dock.uiSel{width:min(560px,70vw);max-width:none;box-sizing:border-box}
-body.compact .dock.uiSel .uiBtns{flex:1 1 100%}`;document.head.appendChild(st)}
+body.compact .dock.uiSel .uiBtns{flex:1 1 100%}
+@media (pointer:coarse){body.compact .dock.uiSel .uiBtns .uiL{order:-2}body.compact .dock.uiSel .uiBtns .uiGap{order:-1}}`;document.head.appendChild(st)}
 {const _dk=dock;dock=function(){const r=_dk.apply(this,arguments);try{const d=$('dock'),t=G&&G.sel;d.classList.toggle('uiSel',!!t);if(!t)return r;
   if(!$('dUp')){const sp=[...d.children].find(e=>e.tagName==='SPAN'&&/Предельн/.test(e.textContent));
     if(sp){const b=document.createElement('button');b.className='btn';b.id='dUp';b.disabled=true;b.textContent='Предел · 3/3';sp.replaceWith(b)}}
   const up=$('dUp'),x=$('dX');if(up&&x&&!d.querySelector('.uiBtns')){const w=document.createElement('div');w.className='uiBtns';
     const rest=[];for(let e=up.nextElementSibling;e;e=e.nextElementSibling)rest.push(e);
-    const lf=rest[0]&&rest[0]!==x?rest.shift():null;  // «Продать» (у героя ч.4 — надпись) — слева, «Усилить» — справа под большой палец (06.12)
-    d.insertBefore(w,up);if(lf)w.appendChild(lf);const g=document.createElement('span');g.className='uiGap';w.appendChild(g);w.appendChild(up);for(const e of rest)w.appendChild(e)}
+    if(rest[0]&&rest[0]!==x)rest[0].classList.add('uiL');  // «Продать» (у героя ч.4 — надпись): на телефоне встаёт слева через CSS order (06.12)
+    d.insertBefore(w,up);w.appendChild(up);const g=document.createElement('span');g.className='uiGap';w.appendChild(g);for(const e of rest)w.appendChild(e)}
   const s=$('dSell');if(s&&s.onclick){const go=s.onclick,txt=s.textContent;
     const arm=()=>{s.textContent='Да, продать'+txt.replace(/^Продать/,'');s.classList.add('uiArm')};
     if(UISL.t===t&&Date.now()-UISL.at<3000)arm();
