@@ -5553,6 +5553,100 @@ body.compact .dock.uiSel .uiBtns{flex:1 1 100%}
       UISL.t=t;UISL.at=Date.now();arm();setTimeout(()=>{if(UISL.t===t&&Date.now()-UISL.at>=2900){UISL.t=null;if(s.isConnected){s.textContent=txt;s.classList.remove('uiArm')}}},3000)}}
 }catch(e){}return r}}
 /*}UI1*/
+/*TUT1{*/
+/* Обучение действием (08.12, отказ модерации VK по п. 4.2.4.2: «обучение построено на текстовых инструкциях»).
+   Поверх старого tutTick (шаги G.tutS 0–5 и их тексты не трогаем — части 2–4 правят тексты своими патчами):
+   — затемнение всего, кроме нужного элемента, рамка вокруг него и палец, который «нажимает» туда;
+   — шапка подсказки «Задание N из 6» с галочками и строка действия «👆 Нажми …»;
+   — пока не поставлены два бойца, «Начать оборону» заперта (нажатие только подталкивает палец);
+   — усиление и «сила» — настоящие задания: бой замирает (T1.hold), палец ведёт к бойцу → «Усилить», к кнопке силы;
+     таймеры старого обучения (7 с / 12 с) на это время стоят, перейти дальше можно только сделав действие (или «Пропустить»);
+   Только глава I, уровень 1 (решение пользователя 08.12: обучение — только в главе 1, подсказок «Новый боец!» дальше нет). */
+const T1={hold:false,last:-1,t4:null,t5:null,w5:0,done:false};
+{const st=document.createElement('style');st.textContent=`
+#t1Dim{position:fixed;z-index:18;pointer-events:none;border-radius:12px;box-shadow:0 0 0 200vmax rgba(10,6,4,.58);border:3px solid #ffd76e;animation:t1b 1s ease-in-out infinite alternate}
+@keyframes t1b{to{border-color:rgba(255,236,170,.25)}}
+#t1Hand{position:fixed;z-index:22;pointer-events:none;width:0;height:0}
+#t1Hand i{position:absolute;left:-17px;top:-17px;width:28px;height:28px;border-radius:50%;border:3px solid #ffd76e;animation:t1r 1.1s ease-out infinite}
+#t1Hand b{position:absolute;left:-13px;top:-2px;font-size:36px;line-height:1;font-style:normal;animation:t1p 1.1s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+@keyframes t1r{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.7);opacity:0}}
+@keyframes t1p{0%,100%{transform:translateY(10px)}45%{transform:translateY(0)}}
+.tut.t1on{flex-wrap:wrap}.tut .t1h{flex:1 0 100%;display:flex;align-items:center;gap:6px;font:700 12px 'Alegreya Sans',sans-serif;color:#8a5a14;letter-spacing:.02em}
+.tut .t1h u{text-decoration:none;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:2px solid #d9ab4b;font-size:10px;color:#fff6dc;box-sizing:border-box}
+.tut .t1h u.d{background:#5d9c3a;border-color:#5d9c3a}.tut .t1h u.c{background:#d9ab4b;animation:tg 1s infinite alternate}
+.tut .t1a{flex:1 0 100%;font-weight:700;color:#b5401c}.tut>span{flex:1 1 0;min-width:0}
+body.compact .tut .t1h{font-size:11px}body.compact .tut .t1h u{width:13px;height:13px}
+#bWave.t1lock{opacity:.4;filter:grayscale(.7)}
+.tut.t1nudge{animation:t1n .45s}@keyframes t1n{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`;document.head.appendChild(st)}
+function t1El(id,html){let e=$(id);if(!e){e=document.createElement('div');e.id=id;if(html)e.innerHTML=html;document.body.appendChild(e)}return e}
+function t1Off(){for(const id of['t1Dim','t1Hand']){const e=$(id);if(e)e.hidden=true}const bw=$('bWave');if(bw)bw.classList.remove('t1lock')}
+/* рамка: прямоугольник экрана; dim — затемнять ли остальное */
+function t1Show(r,pt,dim){const d=t1El('t1Dim'),h=t1El('t1Hand','<i></i><b>👆</b>');
+  if(r&&dim){const p=6;d.hidden=false;d.style.left=r.left-p+'px';d.style.top=r.top-p+'px';d.style.width=r.width+2*p+'px';d.style.height=r.height+2*p+'px'}else d.hidden=true;
+  if(pt){h.hidden=false;h.style.left=pt[0]+'px';h.style.top=pt[1]+'px'}else h.hidden=true}
+const t1Rc=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,width:r.width,height:r.height}};
+const t1Mid=r=>[r.left+r.width/2,r.top+r.height/2];
+/* клетка поля → экран (с приближением UI1: у полотна transform, getBoundingClientRect его учитывает) */
+function t1Cell(x,y){const r=cv.getBoundingClientRect(),s=r.width/W;return{left:r.left+x*s,top:r.top+y*s,width:s,height:s}}
+function t1Union(a){let l=1e9,t=1e9,R=-1e9,B=-1e9;for(const r of a){l=Math.min(l,r.left);t=Math.min(t,r.top);R=Math.max(R,r.left+r.width);B=Math.max(B,r.top+r.height)}return{left:l,top:t,width:R-l,height:B-t}}
+/* видимая часть поля (при приближении полотно шире экрана) */
+function t1Clip(r){const f=(document.querySelector('.field')||cv).getBoundingClientRect(),l=Math.max(r.left,f.left),t=Math.max(r.top,f.top),R=Math.min(r.left+r.width,f.right),B=Math.min(r.top+r.height,f.bottom);
+  return R>l&&B>t?{left:l,top:t,width:R-l,height:B-t}:null}
+function t1Pan(gx,gy){try{if(typeof UZ!=='undefined'&&UZ.on&&!UZ.pan&&!UZ.pinch){const f=uzFld();UZ.x=f.clientWidth/2-gx*G.T;UZ.y=f.clientHeight/2-gy*G.T;uzPos()}}catch(e){}}
+function t1Cards(){return[...$('bar').children]}
+function t1CardOf(k){let i=0;for(const q of ORDER){if(G.C<TYPES[q].from)continue;if(q===k)return t1Cards()[i];i++}return null}
+/* шаг 2: второй боец — первый по порядку, которого ещё нет на поле и на которого хватает казны */
+function t1Second(){for(const k of ORDER){if(G.C<TYPES[k].from)continue;if(G.towers.some(t=>t.type===k))continue;if(G.gold>=costOf(k))return k}return null}
+function t1Free(){return(G.tutC||[]).filter(c=>canBuild(c[0],c[1]))}
+function t1S2b(){return !!(G&&G.tutS===2&&!save.tut&&G.wave===0&&G.buildType&&G.towers.length<2)}
+{const _tc=tutCells;tutCells=function(){const r=_tc.apply(this,arguments);if(r)return r;try{if(t1S2b()){const f=t1Free();return f.length?f:null}}catch(e){}return null}}
+/* заперта и во время ленты главы (подсказки ещё нет): иначе бой начинается до обучения; часть 2 — глава в G.K */
+function t1Gate(){return !!(G&&!save.tut&&!G.over&&(G.K!=null?G.K:G.C)===1&&G.L===1&&(G.tutS==null||G.tutS<=2)&&G.wave===0&&G.towers.length<2&&t1Second())}
+document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#bWave')&&t1Gate()){e.stopImmediatePropagation();e.preventDefault();
+  const b=$('tutB');if(b){b.classList.remove('t1nudge');void b.offsetWidth;b.classList.add('t1nudge')}}}catch(x){}},true);
+/* бой замирает, пока игрок выполняет задание (усиление, сила) */
+{const _st=step;step=function(){if(G&&T1.hold&&!G.over)return;return _st.apply(this,arguments)}}
+function t1Cheap(){let best=null;for(const t of G.towers){if(t.lvl>=3)continue;const c=upCost(t);if(G.gold>=c&&(!best||c<best.c))best={t,c}}return best}
+function t1Foes(){return(G.enemies||[]).filter(e=>!e.dead&&e.hp>0).length}
+const T1N=6;
+function t1Head(b,k,act){let h=b.querySelector('.t1h');if(!h){h=document.createElement('div');h.className='t1h';b.insertBefore(h,b.firstChild);b.classList.add('t1on')}
+  const key=k+'|'+act;if(h.dataset.k!==key){h.dataset.k=key;let s='Задание '+(k+1)+' из '+T1N+' ';for(let i=0;i<T1N;i++)s+=`<u class="${i<k?'d':i===k?'c':''}">${i<k?'✓':''}</u>`;h.innerHTML=s;
+    let a=b.querySelector('.t1a');if(act){if(!a){a=document.createElement('div');a.className='t1a';b.appendChild(a)}a.textContent=act}else if(a)a.remove()}}
+/* подсказка не должна закрывать точку, куда смотрит палец */
+function t1Dodge(b,pt){{const r=b.getBoundingClientRect(),VW=document.documentElement.clientWidth,VH=document.documentElement.clientHeight;  // при приближении поля старый расчёт может увести подсказку за экран
+    if(r.top<6||r.bottom>VH-6)b.style.top=Math.max(6,Math.min(VH-r.height-6,r.top))+window.scrollY+'px';if(r.left<6||r.right>VW-6)b.style.left=Math.max(6,Math.min(VW-r.width-6,r.left))+window.scrollX+'px'}
+  if(!pt)return;const r=b.getBoundingClientRect();if(pt[0]<r.left-30||pt[0]>r.right+30||pt[1]<r.top-30||pt[1]>r.bottom+50)return;
+  const VH=document.documentElement.clientHeight,h=r.height;let y=pt[1]>VH/2?pt[1]-h-56:pt[1]+60;y=Math.max(6,Math.min(VH-h-6,y));b.style.top=y+window.scrollY+'px'}
+{const _tt=tutTick;tutTick=function(){
+  /* таймеры старого обучения стоят, пока задание не выполнено */
+  try{if(G&&!save.tut&&!G.over){if(G.tutS===4&&!G.towers.some(t=>t.lvl>1))G.tutT=G.t;if(G.tutS===5&&!(G.sk1>0))G.tutT=G.t}}catch(e){}
+  const was=G?G.tutS:null,r=_tt.apply(this,arguments);
+  try{t1Tick(was)}catch(e){T1.hold=false;t1Off()}return r}}
+function t1Tick(was){const b=$('tutB');
+  if(!G||G.over||save.tut||!b||b.hidden||!$('modal').hidden){if(T1.hold)T1.hold=false;
+    if(G&&save.tut&&!T1.done&&was===5&&G.sk1>0&&!G.over){T1.done=true;G.fx.push({type:'text',x:9,y:2.4,txt:'Обучение пройдено! Дальше — сами',life:3,col:'#9fe07a'})}
+    t1Off();try{$('bWave').classList.toggle('t1lock',t1Gate())}catch(e){}return}
+  const S=G.tutS;if(S!==T1.last){T1.last=S;if(S===4)T1.t4=G.t;if(S===5){T1.t5=G.t;T1.w5=0}}
+  const bw=$('bWave');bw.classList.toggle('t1lock',t1Gate());
+  let k=S,act='',rect=null,pt=null,dim=true;
+  if(S===0){const tg=document.querySelector('#bar .tutglow')||t1Cards()[0];if(tg){rect=t1Rc(tg);pt=t1Mid(rect)}act='👆 Нажмите на карточку бойца'}
+  else if(S===1){const tc=tutCells();if(tc&&tc.length){const rs=tc.map(c=>t1Cell(c[0],c[1]));rect=t1Clip(t1Union(rs));const c0=t1Clip(rs[0]);pt=c0?t1Mid(c0):rect&&t1Mid(rect)}act='👆 Нажмите на светящуюся клетку'}
+  else if(S===2){k=G.towers.length<2&&t1Second()?2:3;
+    if(k===2){if(G.buildType){const f=t1Free();if(f.length){const rs=f.map(c=>t1Cell(c[0],c[1]));rect=t1Clip(t1Union(rs));const c0=t1Clip(rs[0]);pt=c0?t1Mid(c0):rect&&t1Mid(rect)}act='👆 Нажмите на светящуюся клетку'}
+      else{const cd=t1CardOf(t1Second());if(cd){rect=t1Rc(cd);pt=t1Mid(rect)}act='👆 Выберите второго бойца'}}
+    else{rect=t1Rc(bw);pt=t1Mid(rect);act='👆 Нажмите «'+bw.textContent.trim()+'»'}}
+  else if(S===3){k=3;dim=false;act='Смотрите, как бойцы бьют врагов'}
+  else if(S===4){k=4;const sel=G.sel,up=$('dUp');
+    if(!T1.hold){const ch=t1Cheap();if(ch&&G.t-T1.t4>1.5){T1.hold=true;t1Pan(ch.t.x+.5,ch.t.y+.5)}}
+    if(T1.hold){if(sel&&up&&!up.disabled){rect=t1Rc(up);pt=t1Mid(rect);act='👆 Нажмите «Усилить»'}
+      else{const ch=t1Cheap();if(!ch){T1.hold=false}else{const c=t1Clip(t1Cell(ch.t.x,ch.t.y));if(c){rect=c;pt=t1Mid(c)}act='👆 Нажмите на этого бойца'}}}
+    else{dim=false;act='Копим монеты на усиление…'}}
+  else if(S===5){k=5;const sk=$('bSk1');
+    if(!T1.hold&&G.wave>0&&!(G.sk1>0)&&G.t-T1.t5>2.5){T1.w5+=1/60;if(t1Foes()>=3||(T1.w5>20&&t1Foes()>=1))T1.hold=true}
+    if(T1.hold&&sk){rect=t1Rc(sk);pt=t1Mid(rect);act='👆 Нажмите «'+(sk.innerText.split('\n')[0]||'').trim()+'»'}else{dim=false;act='Ждём, когда врагов станет много…'}}
+  t1Head(b,Math.min(k,T1N-1),act);t1Dodge(b,pt);
+  if(rect&&rect.width>0)t1Show(rect,pt,dim);else t1Show(null,null,false)}
+/*}TUT1*/
 window.__appPause=()=>{try{if(G&&!G.over&&!G.paused&&!$('game').hidden&&$('modal').hidden)$('bPause').click();if(AC&&AC.state==='running')AC.suspend()}catch(e){}};
 window.__appResume=()=>{try{if(AC&&!save.mute&&!_adOn)AC.resume()}catch(e){}};
 window.__appBack=()=>{try{
