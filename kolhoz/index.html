@@ -179,7 +179,7 @@ function artTier(n) {
   [['fon-igry-2', 1], ['fon-igry-4', 3], ['fon-igry-6', 5], ['fon-igry-8', 7], ['fon-igry-10', 9]].forEach(([k, v]) => { if (i >= ART_NAMES.indexOf(k)) t = v; });
   return n === 'oblozhka-fon' || n === 'logotip' ? 0 : t;
 }
-function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=ba766df'; }
+function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=62f5cc0'; }
 function artAdd(n, t) { if (ART_Q.some(q => q.n === n)) return; ART_Q.push({ n, t }); if (t === 0) ART0.n++; }
 function artWant(t) { if (t >= 0) artPri = t; }
 function artPump() {
@@ -3741,7 +3741,16 @@ function drawToasts(now) {
 
 /* ---------------- окно перед уровнем ---------------- */
 let PRE = null;
-function openPre(i) { screen = 'map'; G = null; S.mapCh = chapterOf(i); PRE = { i, sel: {}, hard: !!(S.prefHard && S.buy.hard) }; }
+// Выбрать в окне нечего (подмоги в запасе нет, премий не хватает ни на одну, ударный не куплен) — сразу в уровень (12.12):
+// новичок с 0 премий не видит непонятное окно перед первыми уровнями.
+function preUseless() {
+  return !S.buy.hard && ['samovar', 'vily', 'garmon'].every(k => !(S.inv[k] > 0) && S.premia < boostCost(k));
+}
+function openPre(i) {
+  screen = 'map'; G = null; S.mapCh = chapterOf(i);
+  if (preUseless()) { PRE = null; startLevel(i, { boost: {}, hard: false }); return; }
+  PRE = { i, sel: {}, hard: !!(S.prefHard && S.buy.hard) };
+}
 function drawPre(now) {
   const i = PRE.i, d = LEVELS[i];
   ctx.fillStyle = 'rgba(30,18,8,.55)'; ctx.fillRect(0, 0, W, H);
