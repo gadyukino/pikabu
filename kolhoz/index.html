@@ -179,7 +179,7 @@ function artTier(n) {
   [['fon-igry-2', 1], ['fon-igry-4', 3], ['fon-igry-6', 5], ['fon-igry-8', 7], ['fon-igry-10', 9]].forEach(([k, v]) => { if (i >= ART_NAMES.indexOf(k)) t = v; });
   return n === 'oblozhka-fon' || n === 'logotip' ? 0 : t;
 }
-function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=9ef8d46'; }
+function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=20a6b9b'; }
 function artAdd(n, t) { if (ART_Q.some(q => q.n === n)) return; ART_Q.push({ n, t }); if (t === 0) ART0.n++; }
 function artWant(t) { if (t >= 0) artPri = t; }
 function artPump() {
@@ -1629,6 +1629,10 @@ function addPremia(n, why) {
   S.premia += n; save();
   toasts.push({ text: '+' + n + ' ' + premWord(n) + (why ? ': ' + why : ''), t0: performance.now(), prem: true });
 }
+// Реклама за награду по желанию (13.12): счётчики на день в S.ad {date, prem, gift}
+const AD_PREM_MAX = 10, AD_GIFT_MAX = 2, AD_GIFT = 3;
+function adLeft(k, max) { if (!S.ad || S.ad.date !== todayKey()) S.ad = { date: todayKey() }; return max - (S.ad[k] || 0); }
+function adUse(k) { adLeft(k, 0); S.ad[k] = (S.ad[k] || 0) + 1; save(); }
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function unlocked(i) { return i === 0 || !!S.lv[i - 1] || K.unlockAll; }
 let toasts = [];
@@ -2481,6 +2485,7 @@ async function winSeq() {
   if (G.daily) S.daily = Object.assign({ date: todayKey(), win: true }, now3);
   else store[G.i] = now3;
   save();
+  const p0 = S.premia;   // сколько премий дал уровень — для «×2 за рекламу» в итоге
   // премии
   if (G.daily) { if (!prev.win) addPremia(3 + 2 * bonLvl('prem', 'gryadka') + uk('gryadka'), 'Грядка дня'); }
   else if (stars === 3 && (prev.stars || 0) < 3) addPremia((G.hard ? 2 : 1) + bonLvl('prem', 'star3') + uk('star3'), G.hard ? 'три ударные звезды' : 'три звезды');
@@ -2492,7 +2497,7 @@ async function winSeq() {
   if (Object.keys(S.lv).filter(k => S.lv[k].stars >= 3).length >= 5) giveAch('udar');
   if (!G.daily && lastOfChapter(G.i)) giveAch(CHAPTERS[chapterOf(G.i)].ach);
   const line = lastMove ? pick('winLast') : stars === 3 ? pick('win3') : pick('win');
-  G.result = { win: true, stars, pct, score: G.score, left, rec, line, cmp: null, t0: performance.now() };
+  G.result = { win: true, stars, pct, score: G.score, left, rec, line, cmp: null, prem: S.premia - p0, t0: performance.now() };
   // в честное сравнение идут только партии без подмоги и аврала, в обычном режиме
   if (!G.boosted && !G.hard && !G.daily) submitResult(G.i, G.score, left).then(c => { if (G && G.result) G.result.cmp = c; });
   if (G.d.end) G.story = { lines: STORY[G.d.end], i: 0, after: true, pic: G.d.endPic || null };
@@ -3303,7 +3308,16 @@ function drawResult(now) {
     const cmp = R.cmp;
     const cmpText = G.boosted ? 'С подмогой — в общий зачёт не идёт' : G.hard ? 'Ударный режим — свой зачёт' : G.daily ? 'Завтра — новая грядка' :
       cmp ? ('Лучше тебя по очкам: ' + cmp.betterScore + ' из ' + cmp.n + ', по ходам: ' + cmp.betterEff) : '';
-    txt(cmpText, x + w / 2, yy, 13, '#8a6a44', 'center', false, w - 30); yy += 22;
+    // премии за рекламу (13.12): ×2 премий уровня, а если уровень премий не дал — +2; до AD_PREM_MAX раз в день
+    if (R.adOk || adLeft('prem', AD_PREM_MAX) > 0) {
+      const n = Math.max(R.prem || 0, 2), bw0 = Math.min(280, w - 40);
+      button(x + (w - bw0) / 2, yy - 15, bw0, 32, R.adOk ? 'Премии получены ✓' : R.prem > 0 ? '×2 премии за рекламу: +' + n : '+2 премии за рекламу',
+        R.adOk || R.adBusy ? null : () => {
+          R.adBusy = true;
+          PLATFORM.rewarded().then(ok => { R.adBusy = false; if (ok) { adUse('prem'); R.adOk = true; addPremia(n, 'за рекламу'); } });
+        }, { size: 14, bg: '#4f7d8a', off: !!R.adOk });
+      yy += 30;
+    } else { txt(cmpText, x + w / 2, yy, 13, '#8a6a44', 'center', false, w - 30); yy += 22; }
   } else {
     txt('План не выполнен', x + w / 2, yy, 26, '#7a2a12'); yy += 36;
     txt('Осталось собрать: ' + R.miss, x + w / 2, yy, 18, '#3d240f'); yy += 30;
@@ -3622,6 +3636,16 @@ function drawKolhoz(now) {
   drawIcon('premiya', (W + bw) / 2 - 190, 31, 22);
   txt(String(S.premia), (W + bw) / 2 - 175, 32, 15, '#5a3712', 'left', true, 40);
   drawDistrictTabs(now);
+  // подарок правления за рекламу (13.12): +3 премии, 2 раза в день; новичку не мешаем, пока не построил первое
+  if (open && S.built.length > 1 && !K.popup && !(buildMsg && now - buildMsg.t0 < 5000) && adLeft('gift', AD_GIFT_MAX) > 0) {
+    const gw = Math.min(230, W - 20), gx = W - gw - 10, gy = H - 54;
+    button(gx, gy, gw, 44, '', K.adBusy ? null : () => {
+      K.adBusy = true;
+      PLATFORM.rewarded().then(ok => { K.adBusy = false; if (ok && adLeft('gift', AD_GIFT_MAX) > 0) { adUse('gift'); addPremia(AD_GIFT, 'подарок правления'); } });
+    }, { bg: '#4f7d8a' });
+    drawIcon('premiya', gx + 24, gy + 22, 26);
+    txt('Подарок за рекламу: +' + AD_GIFT, gx + 42, gy + 23, 15, '#fff8e6', 'left', true, gw - 50);
+  }
   if (!S.seen.kolhozTip && open) txt('Нажми на ценник, чтобы построить. Двигай поле пальцем.', W / 2, H - 18, 14, '#fff8e6', 'center', true, W - 20);
   // затемнение при смене участка
   if (K.fade && now - K.fade < 300) { ctx.fillStyle = 'rgba(20,12,4,' + (0.8 * (1 - (now - K.fade) / 300)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
@@ -3966,7 +3990,7 @@ layout(); loadArt(); requestAnimationFrame(frame);
 window.__gu = { PLATFORM, get toasts() { return toasts; },
   get G() { return G; }, get S() { return S; }, set S(v) { S = v; }, LEVELS, startLevel, trySwap, allMoves, goalLeft,
   setSpeed(v) { SPEED = v; }, advanceStory, K, BUILD, DISTRICTS, ANIMALS, openKolhoz, setDistrict, buildIt, upgradeIt, collectHarvest, get screen() { return screen; }, save,
-  openPre, openShop, grant, avral, dailyLevel, venikTap, useVenik, CH_START, PRODUCTS, get PRE() { return PRE; }, BONUS, bon, UKAZY, UK, uk, ukazTick, ukazAccept, get ART0() { return ART0; }, ART
+  openPre, openShop, grant, avral, winSeq, dailyLevel, venikTap, useVenik, CH_START, PRODUCTS, get PRE() { return PRE; }, BONUS, bon, UKAZY, UK, uk, ukazTick, ukazAccept, get ART0() { return ART0; }, ART
 };
 </script>
 </body>
