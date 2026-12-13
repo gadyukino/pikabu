@@ -179,7 +179,7 @@ function artTier(n) {
   [['fon-igry-2', 1], ['fon-igry-4', 3], ['fon-igry-6', 5], ['fon-igry-8', 7], ['fon-igry-10', 9]].forEach(([k, v]) => { if (i >= ART_NAMES.indexOf(k)) t = v; });
   return n === 'oblozhka-fon' || n === 'logotip' ? 0 : t;
 }
-function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=62f5cc0'; }
+function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=9ef8d46'; }
 function artAdd(n, t) { if (ART_Q.some(q => q.n === n)) return; ART_Q.push({ n, t }); if (t === 0) ART0.n++; }
 function artWant(t) { if (t >= 0) artPri = t; }
 function artPump() {
@@ -367,10 +367,10 @@ const CH_START = []; CHAPTERS.reduce((a, c) => { CH_START.push(a); return a + c.
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const F8 = '........';
 const LEVELS = [
-  { name: 'Первая грядка', seed: 101, colors: 4, moves: 16, plan: 4800,
+  { name: 'Первая грядка', seed: 101, colors: 4, moves: 16, plan: 3500,
     map: [F8, F8, F8, F8, F8, F8, F8, F8], goals: [{ k: 'tile', t: 0, n: 18 }], story: 's1',
     tip: ['erofej', 'Меняй местами две соседние фишки. Три в ряд — убираем!'] },
-  { name: 'Картошка', seed: 202, colors: 4, moves: 15, plan: 6800,
+  { name: 'Картошка', seed: 202, colors: 4, moves: 15, plan: 5000,
     map: ['##....##', '#......#', F8, F8, F8, F8, '#......#', '##....##'], goals: [{ k: 'tile', t: 1, n: 24 }] },
   { name: 'Вилы в руки', seed: 303, colors: 5, moves: 19, plan: 2900,
     map: [F8, F8, F8, F8, F8, F8, F8, F8], goals: [{ k: 'tile', t: 0, n: 16 }, { k: 'tile', t: 1, n: 16 }], story: 's3' },
@@ -387,7 +387,7 @@ const LEVELS = [
   { name: 'Гармонь', seed: 808, colors: 4, moves: 19, plan: 13500,
     map: [F8, F8, F8, F8, F8, F8, F8, F8], goals: [{ k: 'garmon', n: 2 }, { k: 'tile', t: 2, n: 22 }],
     tip: ['nyura', 'Пять в ряд — получишь гармонь. Поменяй её с фишкой: уйдут все такие.'] },
-  { name: 'Чертополох', seed: 909, colors: 5, moves: 28, plan: 4300,
+  { name: 'Чертополох', seed: 909, colors: 5, moves: 29, plan: 4300,
     map: [F8, F8, F8, F8, F8, F8, 'S......S', 'SS....SS'], goals: [{ k: 'sorn' }],
     tip: ['nyura', 'Чертополох убирается тройкой рядом. Не трогать — разрастётся!'] },
   // ---- глава I, уровни 10–19 (05.12)
@@ -1526,6 +1526,10 @@ function harvestReady(b) {
   if (b.id !== 'pravlenie' && S.up.indexOf(b.id) < 0) return false;
   const H0 = S.harvest.date === todayKey() ? S.harvest : { got: [] };
   return H0.got.indexOf(b.id) < 0 && H0.got.length < HARVEST_MAX + bon('harvest') + uk('harvest');
+}
+// Первая стройка новичка (13.12): самое дешёвое доступное здание участка — над ним стрелка, камера к нему
+function firstBuild(d) {   // здание с пользой (не украшение) — раньше
+  return S.built.length > 1 ? null : BUILD.filter(b => b.d === d && !b.prem && !isBuilt(b.id) && b.cost <= trudodni()).sort((p, q) => ((p.kind === 'd') - (q.kind === 'd')) || p.cost - q.cost)[0] || null;
 }
 function harvestCount() { return BUILD.filter(harvestReady).length; }
 function collectHarvest(b) {
@@ -3298,7 +3302,7 @@ function drawResult(now) {
     txt('Ходов в запасе: ' + R.left + (R.rec.left && R.left > 0 ? '  — рекорд!' : ''), x + w / 2, yy, 16, R.rec.left && R.left > 0 ? '#2f7a1f' : '#3d240f'); yy += 24;
     const cmp = R.cmp;
     const cmpText = G.boosted ? 'С подмогой — в общий зачёт не идёт' : G.hard ? 'Ударный режим — свой зачёт' : G.daily ? 'Завтра — новая грядка' :
-      cmp ? ('Лучше тебя по очкам: ' + cmp.betterScore + ' из ' + cmp.n + ', по ходам: ' + cmp.betterEff) : 'Сравнение с другими колхозниками — скоро';
+      cmp ? ('Лучше тебя по очкам: ' + cmp.betterScore + ' из ' + cmp.n + ', по ходам: ' + cmp.betterEff) : '';
     txt(cmpText, x + w / 2, yy, 13, '#8a6a44', 'center', false, w - 30); yy += 22;
   } else {
     txt('План не выполнен', x + w / 2, yy, 26, '#7a2a12'); yy += 36;
@@ -3309,16 +3313,20 @@ function drawResult(now) {
     button(x + 24 + aw, ay, aw, 44, 'Аврал: ' + avralCost() + ' ' + premWord(avralCost()), () => avral(false), { size: 15, bg: '#c0453a' });
     txt('Аврал — ещё ' + (5 + bon('avral')) + ' ходов, и уровень продолжается', x + w / 2, ay - 12, 13, '#8a6a44', 'center', false, w - 20);
   }
-  const lines = wrap(R.line[1], w - 100, 16, false).slice(0, 2);
-  drawPortrait(R.line[0], x + 40, yy + 16, 22);
+  // новичок ещё ничего не построил, а трудодней хватает — Ерофей зовёт в колхоз, кнопка мигает (13.12)
+  const nudge = R.win && !G.daily && S.built.length <= 1 && DISTRICTS.some((_, j) => districtCanBuild(j) > 0);
+  const line = nudge ? ['erofej', 'Трудодней хватает на стройку! Пошли в колхоз строить.'] : R.line;
+  const lines = wrap(line[1], w - 100, 16, false).slice(0, 2);
+  drawPortrait(line[0], x + 40, yy + 16, 22);
   lines.forEach((ln, i) => txt(ln, x + 72, yy + 8 + i * 19, 16, '#2b1a0c', 'left', false));
   const bw = (w - 48) / 3, by2 = y + h - 58;
   const i = G.i;
   const daily = G.daily;
-  button(x + 12, by2, bw, 44, 'К колхозу', () => leaveLevel(() => { screen = 'map'; G = null; }), { size: 16, bg: '#9c6b3a' });
+  button(x + 12, by2, bw, 44, nudge ? 'Строить!' : 'К колхозу', () => leaveLevel(() => { screen = 'map'; G = null; if (nudge) openKolhoz(); }), { size: 16, bg: nudge ? '#3f9a1c' : '#9c6b3a' });
+  if (nudge) { const pl = 0.5 + 0.5 * Math.sin(now / 220); rr(x + 9, by2 - 3, bw + 6, 50, 14); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,215,80,' + (0.35 + 0.65 * pl).toFixed(2) + ')'; ctx.stroke(); }
   button(x + 24 + bw, by2, bw, 44, 'Ещё раз', () => leaveLevel(() => daily ? startLevel(-1, { daily: true }) : openPre(i)), { size: 16 });
   const canNext = R.win && !daily && i + 1 < LEVELS.length;
-  button(x + 36 + bw * 2, by2, bw, 44, 'Дальше', () => leaveLevel(() => openPre(i + 1)), { size: 16, bg: '#4f8a2c', off: !canNext });
+  button(x + 36 + bw * 2, by2, bw, 44, 'Дальше', () => leaveLevel(() => { G = null; startLevel(i + 1, { boost: {}, hard: !!(S.prefHard && S.buy.hard) }); }), { size: 16, bg: '#4f8a2c', off: !canNext });
 }
 
 function drawMap(now) {
@@ -3393,7 +3401,8 @@ function drawKolhozScene(ox, oy, sc, now, interactive, d) {
   // жители выходят на участок, только когда есть их картинки (задание kolhoz-2); заглушки-«яйца» не показываем
   RESIDENTS.forEach((R, ri) => { if (R.d === d && (ART['zhitel-' + R.who + '-1'] || ART['zhitel-' + R.who + '_shag'])) items.push({ y: R.y, res: R, ri }); });
   items.sort((p, q) => p.y - q.y);
-  const can = trudodni();
+  const can = trudodni(), fb = interactive ? firstBuild(d) : null;
+  let arrow = null;
   K.hits = [];
   for (const it of items) {
     if (it.res) { drawResident(it.res, it.ri, ox, oy, sc, now, interactive); continue; }
@@ -3440,6 +3449,7 @@ function drawKolhozScene(ox, oy, sc, now, interactive, d) {
       ctx.lineWidth = 2; ctx.strokeStyle = '#fff3c8'; ctx.stroke();
       if (ok && interactive) { const pulse = 1 + 0.12 * Math.sin(now / 200); ctx.beginPath(); ctx.arc(x, ty, r * pulse + 3, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,230,120,.8)'; ctx.stroke(); }
       txt(String(b.prem || b.cost), x, ty + 1, r * (b.prem ? 0.9 : 1.05), '#fff8e6');
+      if (b === fb) arrow = { x, y: ty - r - 4, y2: ty + r + 4 };
       if (interactive) K.hits.push({ x: x - Math.max(w, 70) / 2, y: ty - r - 6, w: Math.max(w, 70), h: y - ty + r + 6, b });
     }
   }
@@ -3451,6 +3461,15 @@ function drawKolhozScene(ox, oy, sc, now, interactive, d) {
     drawIcon('premiya', x, y, r * 1.4);
     K.hits.push({ x: x - r - 6, y: y - r - 6, w: r * 2 + 12, h: r * 2 + 12, fn: () => collectHarvest(b) });
   });
+  if (arrow) {   // стрелка «Строй здесь!» над первой стройкой
+    // ценник у верха (под вкладками участков) — стрелка снизу, остриём вверх
+    const up = arrow.y - 82 < 100, s = up ? -1 : 1, b = Math.abs(Math.sin(now / 260)) * 12;
+    const ay = up ? arrow.y2 + 10 + b : arrow.y - 10 - b, ax = arrow.x;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 16, ay - 20 * s); ctx.lineTo(ax - 7, ay - 20 * s); ctx.lineTo(ax - 7, ay - 40 * s); ctx.lineTo(ax + 7, ay - 40 * s); ctx.lineTo(ax + 7, ay - 20 * s); ctx.lineTo(ax + 16, ay - 20 * s); ctx.closePath();
+    ctx.fillStyle = '#ffd23a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#5a3712'; ctx.stroke();
+    const tw = 116; rr(ax - tw / 2, up ? ay + 44 : ay - 72, tw, 28, 8); ctx.fillStyle = 'rgba(253,243,215,.96)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#7a4e22'; ctx.stroke();
+    txt('Строй здесь!', ax, up ? ay + 59 : ay - 57, 15, '#3f7a1c', 'center', true, tw - 8);
+  }
   // реплика жителя
   if (K.talk && now - K.talk.t0 < 3200) {
     const R = RESIDENTS[K.talk.ri], px = ox + residentX(R, now) * sc, py = oy + (R.y - R.w * 1.05) * sc;
@@ -3539,7 +3558,7 @@ function drawVillage(x, y, w, h, now) {
   const d = districtOpen(S.district) ? S.district : 0, inD = BUILD.filter(b => b.d === d && !b.prem);
   txt('Колхоз «Гадюкинский» · ' + DISTRICTS[d].name, x + w / 2, y + 22, 19, '#5a3712', 'center', true, w - 20);
   const nb = inD.filter(b => isBuilt(b.id)).length;
-  txt('Трудодни: ' + trudodni() + '   построено ' + nb + ' из ' + inD.length, x + w / 2, y + 44, 14, '#8a5a2b', 'center', true, w - 20);
+  txt('Трудодни: ' + trudodni() + '   построено ' + nb + ' из ' + inD.length, x + w / 2, y + 45, 16, '#6b3f1d', 'center', true, w - 20);
   const gx = x + 10, gy = y + 58, gw = w - 20, gh = h - 120;
   const sc = Math.max(gw / KW, gh / KH);
   ctx.save(); rr(gx, gy, gw, gh, 10); ctx.clip();
@@ -3560,7 +3579,9 @@ function drawVillage(x, y, w, h, now) {
   button(x + 14, y + h - 52, bw2, 40, '', () => startLevel(-1, { daily: true }), { size: 15, bg: dd ? '#8d8172' : '#c0453a' });
   drawIcon('gryadka', x + 34, y + h - 32, 26);
   txt(dd ? 'Грядка дня ✓' : 'Грядка дня: +3', x + 52, y + h - 31, 15, '#fff8e6', 'left', true, bw2 - 44);
-  button(x + 26 + bw2, y + h - 52, bw2, 40, hv ? 'В колхоз: урожай!' : avail ? 'В колхоз: стройка ' + avail : 'В колхоз', openKolhoz, { size: 15, bg: '#4f8a2c' });
+  const first = avail && S.built.length <= 1;   // новичок ещё ничего не строил (13.12)
+  button(x + 26 + bw2, y + h - 52, bw2, 40, first ? 'Можно построить!' : avail ? 'В колхоз: стройка ' + avail : hv ? 'В колхоз: урожай!' : 'В колхоз', openKolhoz, { size: 15, bg: first ? '#3f9a1c' : '#4f8a2c' });
+  if (first) { const pl = 0.5 + 0.5 * Math.sin(now / 220); rr(x + 26 + bw2 - 3, y + h - 55, bw2 + 6, 46, 14); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,215,80,' + (0.35 + 0.65 * pl).toFixed(2) + ')'; ctx.stroke(); }
 }
 function openKolhoz() {
   screen = 'kolhoz'; K.popup = null; K.cam = -1;
@@ -3577,7 +3598,7 @@ function kolhozScale() { let sc = H / KH; if (KW * sc < W) sc = W / KW; return s
 function drawKolhoz(now) {
   ctx.fillStyle = '#5e8f37'; ctx.fillRect(0, 0, W, H);
   const sc = kolhozScale(), maxCam = Math.max(0, KW * sc - W);
-  if (K.cam < 0) K.cam = maxCam / 2;
+  if (K.cam < 0) { const fb = firstBuild(S.district); K.cam = fb ? fb.x * sc - W / 2 : maxCam / 2; }
   K.cam = Math.max(0, Math.min(maxCam, K.cam));
   K.sc = sc; K.ox = -K.cam; K.oy = (H - KH * sc) / 2;
   const d = S.district, open = districtOpen(d);
@@ -3727,9 +3748,13 @@ function drawAch() {
   button(x + w / 2 - 80, y + h - 50, 160, 40, 'Назад', () => { screen = 'map'; }, { size: 16, bg: '#9c6b3a' });
 }
 function drawToasts(now) {
+  // на окне итога (телефон лёжа) тосты по одному у самого верха, чтобы не закрывать «План выполнен!» (13.12)
+  const one = screen === 'game' && G && G.result && H < 520;
+  if (one) toasts.forEach((t, i) => { if (i > 0) t.t0 = now; });
   toasts = toasts.filter(t => now - t.t0 < 3000);
   toasts.forEach((t, i) => {
-    const k = (now - t.t0) / 3000, y = 14 + i * 46 - (k < 0.1 ? (1 - k / 0.1) * 40 : 0);
+    if (one && i > 0) return;
+    const k = (now - t.t0) / 3000, y = (one ? -2 : 14) + i * 46 - (k < 0.1 ? (1 - k / 0.1) * 40 : 0);
     ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 1;
     const w = Math.min(380, W - 20), x = (W - w) / 2;
     rr(x, y, w, 38, 10); ctx.fillStyle = '#3d240f'; ctx.fill(); ctx.strokeStyle = '#e0a526'; ctx.lineWidth = 2; ctx.stroke();
@@ -3748,7 +3773,7 @@ function preUseless() {
 }
 function openPre(i) {
   screen = 'map'; G = null; S.mapCh = chapterOf(i);
-  if (preUseless()) { PRE = null; startLevel(i, { boost: {}, hard: false }); return; }
+  if (i < 4 || preUseless()) { PRE = null; startLevel(i, { boost: {}, hard: false }); return; }
   PRE = { i, sel: {}, hard: !!(S.prefHard && S.buy.hard) };
 }
 function drawPre(now) {
