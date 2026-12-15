@@ -179,7 +179,7 @@ function artTier(n) {
   [['fon-igry-2', 1], ['fon-igry-4', 3], ['fon-igry-6', 5], ['fon-igry-8', 7], ['fon-igry-10', 9]].forEach(([k, v]) => { if (i >= ART_NAMES.indexOf(k)) t = v; });
   return n === 'oblozhka-fon' || n === 'logotip' ? 0 : t;
 }
-function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=20a6b9b'; }
+function artFile(n) { if (window.GU_INLINE && GU_INLINE[n]) return GU_INLINE[n]; return 'art/' + n + (n.startsWith('fon-') || n.startsWith('kolhoz-fon') || n.startsWith('final-') || n === 'oblozhka-fon' ? '.jpg' : '.webp') + '?v=54db7b9'; }
 function artAdd(n, t) { if (ART_Q.some(q => q.n === n)) return; ART_Q.push({ n, t }); if (t === 0) ART0.n++; }
 function artWant(t) { if (t >= 0) artPri = t; }
 function artPump() {
@@ -1532,6 +1532,12 @@ function firstBuild(d) {   // здание с пользой (не украше�
   return S.built.length > 1 ? null : BUILD.filter(b => b.d === d && !b.prem && !isBuilt(b.id) && b.cost <= trudodni()).sort((p, q) => ((p.kind === 'd') - (q.kind === 'd')) || p.cost - q.cost)[0] || null;
 }
 function harvestCount() { return BUILD.filter(harvestReady).length; }
+// второй урожай за рекламу: когда собран весь урожай дня — ещё столько же премий (не больше AD_HARV_MAX), раз в день
+function harvestGot() {
+  if (S.harvest.date !== todayKey()) return 0;
+  return S.harvest.got.reduce((a, id) => a + (id === 'pravlenie' && isUp('pravlenie') ? 2 : 1), 0);
+}
+function harvest2Ready() { return harvestGot() > 0 && harvestCount() === 0 && adLeft('harv', 1) > 0; }
 function collectHarvest(b) {
   if (!harvestReady(b)) return;
   if (S.harvest.date !== todayKey()) S.harvest = { date: todayKey(), got: [] };
@@ -1631,6 +1637,8 @@ function addPremia(n, why) {
 }
 // Реклама за награду по желанию (13.12): счётчики на день в S.ad {date, prem, gift}
 const AD_PREM_MAX = 10, AD_GIFT_MAX = 2, AD_GIFT = 3;
+// 15.12: премии в лавке (+3, 2 раза в день) и второй урожай в колхозе (раз в день, сколько собрано, не больше 6)
+const AD_SHOP_MAX = 2, AD_SHOP = 3, AD_HARV_MAX = 6;
 function adLeft(k, max) { if (!S.ad || S.ad.date !== todayKey()) S.ad = { date: todayKey() }; return max - (S.ad[k] || 0); }
 function adUse(k) { adLeft(k, 0); S.ad[k] = (S.ad[k] || 0) + 1; save(); }
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -3646,6 +3654,17 @@ function drawKolhoz(now) {
     drawIcon('premiya', gx + 24, gy + 22, 26);
     txt('Подарок за рекламу: +' + AD_GIFT, gx + 42, gy + 23, 15, '#fff8e6', 'left', true, gw - 50);
   }
+  // второй урожай за рекламу (15.12): слева внизу, на узком экране — над подарком
+  if (open && !K.popup && !(buildMsg && now - buildMsg.t0 < 5000) && harvest2Ready()) {
+    const n = Math.min(AD_HARV_MAX, harvestGot()), gw = Math.min(230, W - 20), wide = W >= 2 * gw + 30;
+    const gx = wide ? 10 : W - gw - 10, gy = wide || adLeft('gift', AD_GIFT_MAX) <= 0 || S.built.length <= 1 ? H - 54 : H - 104;
+    button(gx, gy, gw, 44, '', K.adBusy ? null : () => {
+      K.adBusy = true;
+      PLATFORM.rewarded().then(ok => { K.adBusy = false; if (ok && harvest2Ready()) { adUse('harv'); addPremia(n, 'второй урожай'); } });
+    }, { bg: '#5f8a3a' });
+    drawIcon('premiya', gx + 24, gy + 22, 26);
+    txt('Второй урожай: +' + n + ' за рекламу', gx + 42, gy + 23, 14, '#fff8e6', 'left', true, gw - 50);
+  }
   if (!S.seen.kolhozTip && open) txt('Нажми на ценник, чтобы построить. Двигай поле пальцем.', W / 2, H - 18, 14, '#fff8e6', 'center', true, W - 20);
   // затемнение при смене участка
   if (K.fade && now - K.fade < 300) { ctx.fillStyle = 'rgba(20,12,4,' + (0.8 * (1 - (now - K.fade) / 300)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
@@ -3859,6 +3878,7 @@ function drawPre(now) {
 let shopBack = 'map';
 function openShop() { shopBack = screen === 'shop' ? shopBack : screen; if (screen === 'map' && PRE) shopBack = 'pre'; screen = 'shop'; K.popup = null; }
 function closeShop() { screen = shopBack === 'pre' ? 'map' : shopBack; if (shopBack !== 'pre') PRE = shopBack === 'map' ? PRE : PRE; }
+let shopAdBusy = false;
 function drawShop(now) {
   drawBg('fon-karty');
   const land = W >= H * 1.1, w = Math.min(land ? 880 : 460, W - 16), x = (W - w) / 2, y = 8, h = H - 16;
@@ -3866,7 +3886,8 @@ function drawShop(now) {
   drawIcon('lavka', x + 30, y + 26, 30);
   txt('Лавка колхоза', x + 52, y + 26, 22, '#5a3712', 'left', true, w * 0.4);
   drawIcon('premiya', x + w - 150, y + 26, 24); txt(String(S.premia) + ' ' + premWord(S.premia), x + w - 134, y + 27, 16, '#5a3712', 'left', true, 120);
-  const colW = land ? (w - 36) / 2 : w - 24, rowH = land ? Math.min(52, (h - 110) / 6) : Math.min(58, (h - 110) / 10.6);
+  const shopAd = () => adLeft('shop', AD_SHOP_MAX) > 0 || !!(S.ad && S.ad.shop);
+  const colW = land ? (w - 36) / 2 : w - 24, rowH = land ? Math.min(52, (h - 110) / 6) : Math.min(58, (h - 110) / (shopAd() ? 11.6 : 10.6));
   let cx = x + 12, cy = y + 52;
   const row = (icon, title, desc, label, fn, off, accent) => {
     rr(cx, cy, colW, rowH - 6, 10); ctx.fillStyle = '#f6e8c6'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#b08a5a'; ctx.stroke();
@@ -3876,13 +3897,20 @@ function drawShop(now) {
     button(cx + colW - 112, cy + (rowH - 6) / 2 - 16, 104, 32, label, fn, { size: 14, bg: accent || '#4f8a2c', off });
     cy += rowH;
   };
+  // премии за рекламу (15.12): первой строкой, +3 два раза в день; в альбомной — вверху правой колонки
+  // строка остаётся и после двух раз (не съезжают кнопки под пальцем); без рекламы (adLeft = 0, не смотрел) — нет строки
+  const freeRow = () => { if (!shopAd()) return;
+    const left = adLeft('shop', AD_SHOP_MAX);
+    row((ix, iy, sz) => drawIcon('premiya', ix, iy, sz), 'Премии за рекламу: +' + AD_SHOP, left > 0 ? 'Бесплатно, осталось сегодня: ' + left : 'На сегодня всё, завтра снова', left > 0 ? 'Смотреть' : 'Завтра',
+      shopAdBusy || left <= 0 ? null : () => { shopAdBusy = true; PLATFORM.rewarded().then(ok => { shopAdBusy = false; if (ok && adLeft('shop', AD_SHOP_MAX) > 0) { adUse('shop'); addPremia(AD_SHOP, 'за рекламу'); } }); }, left <= 0, '#4f7d8a'); };
+  if (!land) freeRow();
   txt('Покупки', cx + 4, cy + 4, 14, '#8a5a2b', 'left', true); cy += 14;
   PRODUCTS.forEach(P => {
     const got = P.once && S.buy[P.id];
     const ic = P.id === 'noads' ? (ix, iy, sz) => drawIcon('podderzhka', ix, iy, sz) : P.id === 'hard' ? (ix, iy, sz) => drawIcon('udarnyj', ix, iy, sz) : (ix, iy, sz) => drawIcon('premiya', ix, iy, sz);
     row(ic, P.name, P.d || '', got ? 'Куплено' : P.price + ' ₽', got ? null : () => buyProduct(P.id), !!got, '#c0453a');
   });
-  if (land) { cx = x + 24 + colW; cy = y + 52; }
+  if (land) { cx = x + 24 + colW; cy = y + 52; freeRow(); }
   txt('Подмога за премии', cx + 4, cy + 4, 14, '#8a5a2b', 'left', true); cy += 14;
   Object.keys(BOOST).forEach(k => {
     const B = BOOST[k];
@@ -3989,7 +4017,7 @@ layout(); loadArt(); requestAnimationFrame(frame);
 // Для тестов и балансного бота
 window.__gu = { PLATFORM, get toasts() { return toasts; },
   get G() { return G; }, get S() { return S; }, set S(v) { S = v; }, LEVELS, startLevel, trySwap, allMoves, goalLeft,
-  setSpeed(v) { SPEED = v; }, advanceStory, K, BUILD, DISTRICTS, ANIMALS, openKolhoz, setDistrict, buildIt, upgradeIt, collectHarvest, get screen() { return screen; }, save,
+  setSpeed(v) { SPEED = v; }, advanceStory, K, BUILD, DISTRICTS, ANIMALS, openKolhoz, setDistrict, buildIt, upgradeIt, collectHarvest, harvest2Ready, harvestGot, get screen() { return screen; }, save,
   openPre, openShop, grant, avral, winSeq, dailyLevel, venikTap, useVenik, CH_START, PRODUCTS, get PRE() { return PRE; }, BONUS, bon, UKAZY, UK, uk, ukazTick, ukazAccept, get ART0() { return ART0; }, ART
 };
 </script>
