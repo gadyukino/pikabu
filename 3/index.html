@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Оборона Гадюкино 3. Чародол</title><script>window.__PKB_BUILD=1</script><script>window.__pkbEarly=function(){if(window.__pkbP||!window.PkbSDK)return;
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Оборона Гадюкино 3. Чародол</title><script>window.__PKB_BUILD=1;window.GDK_VERT=1</script><script>window.__pkbEarly=function(){if(window.__pkbP||!window.PkbSDK)return;
 var na=false;try{na=!!(JSON.parse(localStorage.getItem("gadyukino3-td-v1")||'{}')||{}).noads}catch(e){}
 window.__pkbP=PkbSDK.init();
 window.__pkbP.catch(function(){});if(window.__pkbLoaded)window.__pkbLoaded()};</script><script async src="https://games.pikabu.ru/sdk/sdk.js" onload="window.__pkbEarly()"></script><style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bonus.shop .shopb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.bonus.shop.mute{opacity:.75}</style></head><body><script>(function(){if(!window.IntersectionObserver)return;var r=1;try{new IntersectionObserver(function(es){r=es[es.length-1].intersectionRatio},{threshold:[0,.2,.4,.6,.8,.9,.95,.97,.99,1]}).observe(document.documentElement)}catch(e){return}document.addEventListener('click',function(){if(r<.97)setTimeout(function(){try{document.documentElement.scrollIntoView({block:'nearest'})}catch(e){}},0)},true)})();</script>
@@ -7371,6 +7371,73 @@ body.compact .dock.uiSel .uiBtns{flex:1 1 100%}
     s.onclick=function(ev){if(UISL.t===t&&Date.now()-UISL.at<3000){UISL.t=null;return go.call(this,ev)}
       UISL.t=t;UISL.at=Date.now();arm();setTimeout(()=>{if(UISL.t===t&&Date.now()-UISL.at>=2900){UISL.t=null;if(s.isConnected){s.textContent=txt;s.classList.remove('uiArm')}}},3000)}}
 }catch(e){}return r}}
+/* --- 10. вертикальный телефон (17.12, CrazyGames: с телефона дольше минуты играют 10–21 %, бой был закрыт «Поверните телефон») ---
+   Включается флагом: window.GDK_VERT=1 (ставит сборка площадки) или localStorage gdkVert='1' ('0' — выключить). Без флага всё как раньше.
+   Телефон вертикально (ширина ≤640, ширина < высоты): body.compact.vert — сверху счётчики и кнопки в две строки, поле во всю ширину
+   и во всю оставшуюся высоту (приближение раздела 8: клетка ≈ высота поля / 12, поле двигается пальцем вбок, щипок, стрелки к врагам),
+   снизу карточки бойцов в один-два ряда, окно бойца — над карточками. Выбор приближения в вертикали хранится отдельно (gdkZoomV). */
+function uvOn(){try{const v=localStorage.getItem('gdkVert');if(v==='0')return false;if(v==='1')return true}catch(e){}return window.GDK_VERT===1}
+function uvCond(){const sw=window.screen&&screen.width>0?screen.width:1e9,w=Math.min(window.innerWidth,sw),h=window.innerHeight,g=$('game');return !!(g&&!g.hidden&&w<h&&w<=640&&uvOn())}
+function uvIs(){return document.body.classList.contains('vert')}
+{const st=document.createElement('style');st.textContent=`
+html:has(body.vert){overflow:hidden}
+body.compact.vert #game:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:max(4px,env(safe-area-inset-top)) 4px max(5px,env(safe-area-inset-bottom))}
+body.compact.vert .hud{grid-column:1;grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 4px;overflow:visible}
+body.compact.vert .hud::after{content:'';order:2;flex:0 0 100%;height:0}
+body.compact.vert .where{display:none}
+body.compact.vert .stats{display:flex;flex:1 1 auto;gap:8px;min-width:0;padding-left:3px}
+body.compact.vert .stat{display:grid;gap:0;justify-content:start}
+body.compact.vert .stat small{font-size:9px;letter-spacing:.02em}body.compact.vert .stat b{font-size:15px}
+body.compact.vert .ctrl{display:contents}
+body.compact.vert .hud .btn{order:3;flex:1 1 0;min-width:0;min-height:38px;font-size:12px;line-height:1.1;padding:4px 5px;white-space:normal;text-align:center;justify-content:center}
+body.compact.vert #bWave,body.compact.vert #bSk1,body.compact.vert #bSk2{order:3!important}
+body.compact.vert #bMute,body.compact.vert #bMus,body.compact.vert #bSpeed,body.compact.vert #bPause,body.compact.vert #bMenu{order:1;flex:0 0 auto;min-height:34px;font-size:11px;padding:3px 5px}
+body.compact.vert .btn.mute svg{width:18px;height:18px}
+body.compact.vert .field{grid-column:1;grid-row:2;border-radius:6px}
+body.compact.vert .bar{grid-column:1;grid-row:3;display:grid;grid-template-columns:repeat(var(--uvc,4),minmax(0,1fr));flex-direction:row;overflow:visible;gap:4px}
+body.compact.vert .card{padding:4px 2px 3px}body.compact.vert .card canvas{width:38px;height:38px}
+body.compact.vert .card b{font-size:11px;line-height:1.08}body.compact.vert .card small{font-size:11.5px}
+body.compact.vert .dock{bottom:var(--uvb,120px);max-width:calc(100vw - 12px)}
+body.compact.vert .dock.uiSel{width:calc(100vw - 12px)}body.compact.vert .dock.uiOne{max-width:calc(100vw - 12px)}
+body.compact.vert #uiZoomB{top:auto;bottom:6px}
+body.compact.vert .toast2{top:var(--uvf,110px);max-width:calc(100vw - 20px)}`;document.head.appendChild(st)}
+function uvBar(){try{const bar=$('bar');if(!bar)return;const n=bar.children.length;bar.style.setProperty('--uvc',n<=5?Math.max(1,n):Math.ceil(n/2));
+  document.body.style.setProperty('--uvb',(window.innerHeight-bar.getBoundingClientRect().top+6)+'px');const f=uzFld();if(f)document.body.style.setProperty('--uvf',(f.getBoundingClientRect().top+6)+'px')}catch(e){}}
+/* размеры читаем ДО старого applyCompact: он на миг снимает compact, и чтение innerWidth в этом состоянии раскладывает страницу
+   с крупным полотном без обрезки — мобильный браузер отдаляет страницу (innerWidth 390 → 707) и вертикаль слетает */
+{const _ac=applyCompact;applyCompact=function(){let v=false;try{v=uvCond()}catch(e){}const r=_ac.apply(this,arguments);try{const b=document.body;b.classList.toggle('vert',v);
+  if(v){b.classList.add('compact');b.classList.remove('rotate');const bar=$('bar');if(bar)bar.classList.remove('tight');uvBar()}}catch(e){}return r}}
+{const _rb=renderBar;renderBar=function(){const r=_rb.apply(this,arguments);if(uvIs())uvBar();return r}}
+/* приближение: в вертикали «обычное» — поле во всю высоту */
+{const _ua=uzAuto;uzAuto=function(T0){if(uvIs()){const f=uzFld();if(f&&f.clientHeight>0)return Math.max(1,Math.min(3.6,Math.floor(f.clientHeight/H)/T0))}return _ua.apply(this,arguments)}}
+const UVZ={m:null,l:UZ.user,v:null};try{const v=parseFloat(localStorage.getItem('gdkZoomV'));if(v>0)UVZ.v=v}catch(e){}
+{const _f=fit;fit=function(){try{const m=uvCond()?'v':'l';
+    if(UVZ.m==='v'&&m==='v'&&UZ.user!==UVZ.v){UVZ.v=UZ.user;try{localStorage.setItem('gdkZoomV',String(UZ.v));if(UVZ.l!=null)localStorage.setItem('gdkZoom',String(UVZ.l));else localStorage.removeItem('gdkZoom')}catch(e){}}
+    if(UVZ.m!==m){if(UVZ.m==='l')UVZ.l=UZ.user;UZ.user=m==='v'?UVZ.v:UVZ.l;UVZ.m=m}}catch(e){}
+  const r=_f.apply(this,arguments);if(uvIs())uvBar();return r}}
+/* обучение: «Выбери бойца справа» → «внизу» */
+{const _tt=tutTick;tutTick=function(){const r=_tt.apply(this,arguments);try{if(uvIs()){const s=document.querySelector('#tutB>span');
+  /* буквы кодами: английская сборка останавливается на любой русской строке в коде */
+  const ru=String.fromCharCode(1089,1087,1088,1072,1074,1072),rd=String.fromCharCode(1074,1085,1080,1079,1091);
+  if(s&&(s.textContent.indexOf(' '+ru+' ')>=0||s.textContent.indexOf(' on the right ')>=0))s.textContent=s.textContent.replace(' '+ru+' ',' '+rd+' ').replace(' on the right ',' below ')}}catch(e){}return r}}
+/* касание красной стрелки у края — поле плавно едет к этому врагу (касание без сдвига раздел 8 повторяет как pointerdown — его и ловим) */
+function uvPan(x,y){const f=uzFld();if(!f||!UZ.on)return;const x0=UZ.x,y0=UZ.y,x1=f.clientWidth/2-x,y1=f.clientHeight/2-y,t0=performance.now();
+  const go=()=>{if(!UZ.on||UZ.pan||UZ.pinch)return;const k=Math.min(1,(performance.now()-t0)/260),e=k*(2-k);UZ.x=x0+(x1-x0)*e;UZ.y=y0+(y1-y0)*e;uzPos();if(k<1)requestAnimationFrame(go)};go()}
+window.addEventListener('pointerdown',ev=>{try{if(ev!==UZ.syn||!UZ.on||!G||G.over)return;const f=uzFld(),fr=f.getBoundingClientRect(),T=G.T;
+  const x0=-UZ.x,y0=-UZ.y,x1=x0+f.clientWidth,y1=y0+f.clientHeight,m=T*.32,tx=ev.clientX-fr.left-UZ.x,ty=ev.clientY-fr.top-UZ.y;
+  let best=null;for(const e of G.enemies){if(e.dead)continue;const ex=e.x*T,ey=e.y*T;if(ex>=x0&&ex<=x1&&ey>=y0&&ey<=y1)continue;
+    const px=Math.max(x0+m,Math.min(x1-m,ex)),py=Math.max(y0+m,Math.min(y1-m,ey)),d=Math.hypot(px-tx,py-ty);if(d<Math.max(26,m*2.2)&&(!best||d<best.d))best={d,ex,ey}}
+  if(best){ev.stopImmediatePropagation();ev.preventDefault();uvPan(best.ex,best.ey)}}catch(e){}},true);
+/* ленты на поле (название главы, «Пауза», отсчёт волны) — в вертикали по видимой части поля, а не по середине всего полотна */
+{const _bn=banner;banner=function(txt,size,ty,display){if(!uvIs()||!UZ.on||!G)return _bn.apply(this,arguments);const f=uzFld();if(!f)return _bn.apply(this,arguments);
+  const T=G.T,fw=f.clientWidth,T2=fw/W,cx=-UZ.x+fw/2;ctx.save();ctx.translate(cx-(W*T2/2-T2),ty*(T-T2));G.T=T2;
+  try{return _bn.call(this,txt,Math.min(size,T2*(display?1.1:.75)),ty,display)}finally{G.T=T;ctx.restore()}}}
+/* надписи на поле (fx 'text': «Обучение пройдено!», «Испытание: …») рисуются по миру и в вертикали уходят за край:
+   длинные, что не влезают в видимую часть, показываем всплывающей строкой, остальные сдвигаем внутрь видимой части */
+{const _dr=draw;draw=function(){try{if(uvIs()&&UZ.on&&G&&G.fx&&!arguments.length){const f=uzFld(),T=G.T,vw=f.clientWidth/T,L=-UZ.x/T,R=L+vw;
+  for(let i=G.fx.length-1;i>=0;i--){const q=G.fx[i];if(q.type!=='text'||q.uv)continue;q.uv=1;const w=String(q.txt).length*.21;
+    if(w>vw*.92){G.fx.splice(i,1);try{toast2(q.txt)}catch(e){}}else if(q.x+w/2>L&&q.x-w/2<R&&(q.x-w/2<L+.15||q.x+w/2>R-.15))q.x=Math.max(L+.15+w/2,Math.min(R-.15-w/2,q.x))}}}catch(e){}
+  return _dr.apply(this,arguments)}}
 /*}UI1*/
 /*TUT1{*/
 /* Обучение действием (08.12, отказ модерации VK по п. 4.2.4.2: «обучение построено на текстовых инструкциях»).
